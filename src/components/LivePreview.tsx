@@ -264,9 +264,9 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
         className="w-[324px] bg-[#f8f9fa] rounded-[36px] shadow-2xl border-4 border-slate-700 relative overflow-hidden flex flex-col min-h-[640px] text-slate-900"
         dir={isAr ? 'rtl' : 'ltr'}
       >
-        {/* Top Status Bar (Matches Screenshot: 8:25, icons) */}
+        {/* Top Status Bar (Matches Screenshot: 9:11, icons) */}
         <div className="pt-2 px-4 flex justify-between items-center text-[11px] text-slate-700 font-bold z-20">
-          <span>8:25</span>
+          <span>9:11</span>
           <div className="flex items-center gap-1.5">
             <span className="w-3.5 h-2.5 border border-slate-700 rounded-xs inline-block relative">
               <span className="absolute inset-0.5 bg-slate-700 rounded-2xs" />
@@ -344,7 +344,7 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
                           c.isEmergency ? 'text-red-600' : 'text-slate-900'
                         }`}
                       >
-                        {c.shortNumber}
+                        {c.shortNumber || c.phone}
                       </span>
                       {c.isEmergency && (
                         <span className="text-[8px] font-bold text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded-[4px] uppercase tracking-wider">
@@ -411,159 +411,165 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
               >
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="bg-white rounded-t-[28px] p-3.5 shadow-2xl animate-slideUp flex flex-col max-h-[90%] overflow-y-auto no-scrollbar"
+                  className="bg-white rounded-t-[32px] p-4 shadow-2xl animate-slideUp flex flex-col max-h-[90%] overflow-y-auto no-scrollbar"
                   dir={isAr ? 'rtl' : 'ltr'}
                 >
                   {/* Top Drag Handle */}
-                  <div className="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-2.5 flex-shrink-0" />
+                  <div className="w-12 h-1 bg-slate-300 rounded-full mx-auto mt-1 mb-4 flex-shrink-0" />
 
-                  {/* Header Row: Title & Dark Squircle Share Button */}
-                  <div className="flex items-center justify-between gap-2 pb-3 flex-shrink-0">
-                    <h2 className="text-[15px] font-extrabold text-slate-900 truncate">
+                  {/* Header Row: Title & Dark Squircle Share Button (matches Screenshot) */}
+                  <div className="flex items-center justify-between gap-3 pb-3 flex-shrink-0">
+                    <h2 className="text-[17px] font-extrabold text-slate-900 truncate">
                       {isAr ? c.nameAr || c.nameEn : c.nameEn || c.nameAr}
                     </h2>
 
-                    <div className="flex items-center gap-1.5 flex-shrink-0">
-                      {/* Dark Share Button */}
-                      <button
-                        className="w-8 h-8 rounded-xl bg-slate-700 hover:bg-slate-800 text-white flex items-center justify-center transition shadow-xs cursor-pointer"
-                        title="Share Contact"
-                        onClick={() => alert(`Share contact: ${c.nameEn} (${c.shortNumber})`)}
-                      >
-                        <Share2 className="w-4 h-4" />
-                      </button>
-
-                      {/* Close Button */}
-                      <button
-                        onClick={() => setViewMode('directory')}
-                        className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition cursor-pointer"
-                        title="Close"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
+                    {/* Dark Squircle Share Button */}
+                    <button
+                      className="w-10 h-10 rounded-2xl bg-[#2C3240] hover:bg-slate-900 text-white flex items-center justify-center transition shadow-xs flex-shrink-0 cursor-pointer"
+                      title="Share Contact"
+                      onClick={() => alert(`Share contact: ${c.nameEn} (${c.shortNumber || c.phone})`)}
+                    >
+                      <Share2 className="w-5 h-5" />
+                    </button>
                   </div>
 
-                  {/* Contact Detail Cards (Vertical List) */}
-                  <div className="space-y-2 flex-shrink-0">
-                    {/* 1. Contact Center */}
-                    <div className="bg-[#F6F6F8] rounded-xl px-3 py-2 flex items-center justify-between">
-                      <div>
-                        <div className="text-[10px] text-slate-500 font-medium">
-                          {isAr ? 'مركز الاتصال: (24/7)' : 'Contact Center: (24/7)'}
+                  {/* Contact Detail Cards (Vertical Stack matching screenshot) */}
+                  <div className="space-y-2.5 flex-shrink-0">
+                    {/* 1. Contact Center - only if shortNumber exists */}
+                    {c.shortNumber && c.shortNumber.trim() && (
+                      <div className="bg-[#F6F7F9] rounded-2xl px-4 py-2.5 flex items-center justify-between">
+                        <div>
+                          <div className="text-[10px] text-slate-500 font-medium">
+                            {isAr ? 'مركز الاتصال: (24/7)' : 'Contact Center: (24/7)'}
+                          </div>
+                          <div className="text-sm font-bold text-slate-900 mt-0.5">
+                            {c.shortNumber}
+                          </div>
                         </div>
-                        <div className="text-xs font-bold text-slate-900 mt-0.5">
-                          {c.shortNumber}
-                        </div>
+                        <Phone className="w-4 h-4 text-slate-400" />
                       </div>
-                      <Phone className="w-3.5 h-3.5 text-slate-400" />
-                    </div>
+                    )}
 
                     {/* 2. Email */}
                     {c.email && (
-                      <div className="bg-[#F6F6F8] rounded-xl px-3 py-2 flex items-center justify-between">
+                      <div className="bg-[#F6F7F9] rounded-2xl px-4 py-2.5 flex items-center justify-between">
                         <div>
                           <div className="text-[10px] text-slate-500 font-medium">
                             {isAr ? 'البريد الإلكتروني: (الأحد - الخميس / 08:00 ص - 04:00 م)' : 'Email: (Sun - Thu / 08:00 am - 04:00 pm)'}
                           </div>
-                          <div className="text-xs font-bold text-slate-900 mt-0.5">
+                          <div className="text-sm font-bold text-slate-900 mt-0.5">
                             {c.email}
                           </div>
                         </div>
-                        <Mail className="w-3.5 h-3.5 text-slate-400" />
+                        <Mail className="w-4 h-4 text-slate-400" />
                       </div>
                     )}
 
-                    {/* 3. International Contact */}
-                    {c.phone && c.phone !== c.shortNumber && (
-                      <div className="bg-[#F6F6F8] rounded-xl px-3 py-2 flex items-center justify-between">
-                        <div>
-                          <div className="text-[10px] text-slate-500 font-medium">
-                            {isAr ? 'رقم الاتصال الدولي:' : 'International Contact Number:'}
-                          </div>
-                          <div className="text-xs font-bold text-slate-900 mt-0.5">
-                            {c.phone}
-                          </div>
-                        </div>
-                        <Phone className="w-3.5 h-3.5 text-slate-400" />
-                      </div>
-                    )}
-
-                    {/* 4. WhatsApp */}
+                    {/* 3. WhatsApp Direct */}
                     {c.whatsapp && (
-                      <div className="bg-[#F6F6F8] rounded-xl px-3 py-2 flex items-center justify-between">
+                      <div className="bg-[#F6F7F9] rounded-2xl px-4 py-2.5 flex items-center justify-between">
                         <div>
                           <div className="text-[10px] text-slate-500 font-medium">
-                            {isAr ? 'واتساب المباشر: (24/7)' : 'WhatsApp: (24/7)'}
+                            {isAr ? 'واتساب المباشر: (24/7)' : 'WhatsApp Direct: (24/7)'}
                           </div>
-                          <div className="text-xs font-bold text-slate-900 mt-0.5">
+                          <div className="text-sm font-bold text-slate-900 mt-0.5">
                             {c.whatsapp}
                           </div>
                         </div>
-                        <MessageCircle className="w-3.5 h-3.5 text-slate-400" />
+                        <MessageSquare className="w-4 h-4 text-slate-400" />
                       </div>
                     )}
 
-                    {/* 5. Website */}
+                    {/* 4. Official Website */}
                     {c.website && (
-                      <div className="bg-[#F6F6F8] rounded-xl px-3 py-2 flex items-center justify-between">
+                      <div className="bg-[#F6F7F9] rounded-2xl px-4 py-2.5 flex items-center justify-between">
                         <div>
                           <div className="text-[10px] text-slate-500 font-medium">
                             {isAr ? 'الموقع الإلكتروني الرسمي:' : 'Official Website:'}
                           </div>
-                          <div className="text-xs font-bold text-slate-900 mt-0.5">
+                          <div className="text-sm font-bold text-slate-900 mt-0.5">
                             {cleanHandle(c.website)}
                           </div>
                         </div>
-                        <Globe className="w-3.5 h-3.5 text-slate-400" />
+                        <Globe className="w-4 h-4 text-slate-400" />
+                      </div>
+                    )}
+
+                    {/* 5. Headquarters Location */}
+                    {c.location && (
+                      <div className="bg-[#F6F7F9] rounded-2xl px-4 py-2.5 flex items-center justify-between">
+                        <div>
+                          <div className="text-[10px] text-slate-500 font-medium">
+                            {isAr ? 'المقر الرئيسي:' : 'Headquarters Location:'}
+                          </div>
+                          <div className="text-sm font-bold text-slate-900 mt-0.5">
+                            {c.location}
+                          </div>
+                        </div>
+                        <MapPin className="w-4 h-4 text-slate-400" />
+                      </div>
+                    )}
+
+                    {/* 6. Direct / International Phone (if phone is different from shortNumber) */}
+                    {c.phone && c.phone !== c.shortNumber && (
+                      <div className="bg-[#F6F7F9] rounded-2xl px-4 py-2.5 flex items-center justify-between">
+                        <div>
+                          <div className="text-[10px] text-slate-500 font-medium">
+                            {isAr ? 'رقم الاتصال المباشر / الدولي:' : 'Direct / International Phone:'}
+                          </div>
+                          <div className="text-sm font-bold text-slate-900 mt-0.5">
+                            {c.phone}
+                          </div>
+                        </div>
+                        <Phone className="w-4 h-4 text-slate-400" />
                       </div>
                     )}
                   </div>
 
-                  {/* Social Media Section with Horizontal Scrollable List */}
-                  <div className="bg-[#F6F6F8] rounded-2xl p-3.5 mt-3 mb-2 flex-shrink-0">
-                    <div className="text-[11px] font-semibold text-slate-700 mb-2.5">
+                  {/* Social Media Section with Horizontal Scrollable List (matches screenshot) */}
+                  <div className="bg-[#F6F7F9] rounded-2xl p-4 mt-3 mb-2 flex-shrink-0">
+                    <div className="text-xs font-semibold text-slate-700 mb-3">
                       {isAr ? 'وسائل التواصل الاجتماعي:' : 'Social Media:'}
                     </div>
 
-                    <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pt-1 pb-3">
+                    <div className="flex items-center gap-3 overflow-x-auto no-scrollbar py-1">
                       {/* X / Twitter */}
-                      <div className="w-[84px] h-[80px] bg-white rounded-2xl shadow-2xs border border-slate-100 flex flex-col items-center justify-center p-1.5 flex-shrink-0">
-                        <div className="w-7 h-7 bg-black text-white rounded-lg flex items-center justify-center font-bold text-xs leading-none shadow-xs">
+                      <div className="w-[88px] h-[92px] bg-white rounded-2xl shadow-xs border border-slate-100 flex flex-col items-center justify-center p-2 flex-shrink-0">
+                        <div className="w-9 h-9 bg-black text-white rounded-xl flex items-center justify-center font-bold text-sm leading-none shadow-xs">
                           𝕏
                         </div>
-                        <span className="text-[9px] font-semibold text-slate-800 mt-2 truncate w-full text-center">
-                          {c.xHandle || '@Official'}
+                        <span className="text-[10px] font-bold text-slate-800 mt-2 truncate w-full text-center">
+                          {c.xHandle || '@Amer_Center'}
                         </span>
                       </div>
 
                       {/* Instagram */}
-                      <div className="w-[84px] h-[80px] bg-white rounded-2xl shadow-2xs border border-slate-100 flex flex-col items-center justify-center p-1.5 flex-shrink-0">
-                        <div className="w-7 h-7 bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white rounded-lg flex items-center justify-center shadow-xs">
-                          <Camera className="w-3.5 h-3.5" />
+                      <div className="w-[88px] h-[92px] bg-white rounded-2xl shadow-xs border border-slate-100 flex flex-col items-center justify-center p-2 flex-shrink-0">
+                        <div className="w-9 h-9 bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white rounded-xl flex items-center justify-center shadow-xs">
+                          <Camera className="w-4 h-4" />
                         </div>
-                        <span className="text-[9px] font-semibold text-slate-800 mt-2 truncate w-full text-center">
-                          {c.instagramHandle ? `@${c.instagramHandle}` : '@Official'}
+                        <span className="text-[10px] font-bold text-slate-800 mt-2 truncate w-full text-center">
+                          {c.instagramHandle ? `@${c.instagramHandle}` : 'Official'}
                         </span>
                       </div>
 
                       {/* YouTube */}
-                      <div className="w-[84px] h-[80px] bg-white rounded-2xl shadow-2xs border border-slate-100 flex flex-col items-center justify-center p-1.5 flex-shrink-0">
-                        <div className="w-7 h-7 bg-[#FF0000] text-white rounded-lg flex items-center justify-center shadow-xs">
-                          <span className="text-[10px] leading-none">▶</span>
+                      <div className="w-[88px] h-[92px] bg-white rounded-2xl shadow-xs border border-slate-100 flex flex-col items-center justify-center p-2 flex-shrink-0">
+                        <div className="w-9 h-9 bg-[#FF0000] text-white rounded-xl flex items-center justify-center shadow-xs">
+                          <span className="text-xs leading-none">▶</span>
                         </div>
-                        <span className="text-[9px] font-semibold text-slate-800 mt-2 truncate w-full text-center">
-                          {c.xHandle?.replace('@', '') ? `@${c.xHandle?.replace('@', '')}` : '@Official'}
+                        <span className="text-[10px] font-bold text-slate-800 mt-2 truncate w-full text-center">
+                          {c.xHandle?.replace('@', '') ? `@${c.xHandle?.replace('@', '')}` : '@Amer_Center'}
                         </span>
                       </div>
 
                       {/* Snapchat */}
                       {c.snapchatHandle && (
-                        <div className="w-[84px] h-[80px] bg-white rounded-2xl shadow-2xs border border-slate-100 flex flex-col items-center justify-center p-1.5 flex-shrink-0">
-                          <div className="w-7 h-7 bg-[#FFFC00] text-black rounded-lg flex items-center justify-center shadow-xs">
-                            <MessageSquare className="w-3.5 h-3.5" />
+                        <div className="w-[88px] h-[92px] bg-white rounded-2xl shadow-xs border border-slate-100 flex flex-col items-center justify-center p-2 flex-shrink-0">
+                          <div className="w-9 h-9 bg-[#FFFC00] text-black rounded-xl flex items-center justify-center shadow-xs">
+                            <MessageSquare className="w-4 h-4" />
                           </div>
-                          <span className="text-[9px] font-semibold text-slate-800 mt-2 truncate w-full text-center">
+                          <span className="text-[10px] font-bold text-slate-800 mt-2 truncate w-full text-center">
                             @{c.snapchatHandle}
                           </span>
                         </div>
@@ -571,11 +577,11 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
 
                       {/* WhatsApp */}
                       {c.whatsapp && (
-                        <div className="w-[84px] h-[80px] bg-white rounded-2xl shadow-2xs border border-slate-100 flex flex-col items-center justify-center p-1.5 flex-shrink-0">
-                          <div className="w-7 h-7 bg-[#25D366] text-white rounded-lg flex items-center justify-center shadow-xs">
-                            <MessageCircle className="w-3.5 h-3.5" />
+                        <div className="w-[88px] h-[92px] bg-white rounded-2xl shadow-xs border border-slate-100 flex flex-col items-center justify-center p-2 flex-shrink-0">
+                          <div className="w-9 h-9 bg-[#25D366] text-white rounded-xl flex items-center justify-center shadow-xs">
+                            <MessageCircle className="w-4 h-4" />
                           </div>
-                          <span className="text-[9px] font-semibold text-slate-800 mt-2 truncate w-full text-center">
+                          <span className="text-[10px] font-bold text-slate-800 mt-2 truncate w-full text-center">
                             {isAr ? 'واتساب' : 'WhatsApp'}
                           </span>
                         </div>

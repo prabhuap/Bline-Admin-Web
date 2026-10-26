@@ -30,7 +30,7 @@ export const DirectoryManager: React.FC<DirectoryManagerProps> = ({
     const matchesQuery =
       c.nameEn.toLowerCase().includes(q) ||
       c.nameAr.toLowerCase().includes(q) ||
-      c.shortNumber.includes(q) ||
+      (c.shortNumber && c.shortNumber.toLowerCase().includes(q)) ||
       c.phone.includes(q) ||
       c.descriptionEn.toLowerCase().includes(q) ||
       c.descriptionAr.toLowerCase().includes(q);
@@ -140,7 +140,7 @@ export const DirectoryManager: React.FC<DirectoryManagerProps> = ({
 
                     <td className="py-3 px-3">
                       <div className="flex items-center gap-1 font-mono font-bold text-slate-900 text-sm">
-                        <span>{c.shortNumber}</span>
+                        <span>{c.shortNumber || '—'}</span>
                         {c.isEmergency && (
                           <span title="Emergency Hotline">
                             <ShieldAlert className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />

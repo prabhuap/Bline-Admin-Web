@@ -4,7 +4,7 @@ export interface ContactItem {
   id: string;
   nameEn: string;
   nameAr: string;
-  shortNumber: string;
+  shortNumber?: string;
   category: ContactCategory;
   descriptionEn: string;
   descriptionAr: string;
