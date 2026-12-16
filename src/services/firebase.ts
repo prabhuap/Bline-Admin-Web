@@ -8,8 +8,8 @@ import {
   deleteDoc,
   Firestore,
 } from 'firebase/firestore';
-import { ContactItem, EventItem } from '../types';
-import { INITIAL_CONTACTS, INITIAL_EVENTS } from '../data/seedData';
+import { ContactItem, EventItem, ContactReportItem, ReportStatus, ImportantDateItem } from '../types';
+import { INITIAL_CONTACTS, INITIAL_EVENTS, INITIAL_IMPORTANT_DATES } from '../data/seedData';
 
 // Firebase configuration from environment
 const firebaseConfig = {
@@ -46,6 +46,8 @@ if (isConfigured) {
 // Local Storage Keys
 const LOCAL_CONTACTS_KEY = 'bline_contacts_store';
 const LOCAL_EVENTS_KEY = 'bline_events_store';
+const LOCAL_REPORTS_KEY = 'bline_contact_reports_store';
+const LOCAL_IMPORTANT_DATES_KEY = 'bline_important_dates_store';
 
 function getLocalContacts(): ContactItem[] {
   try {
@@ -79,6 +81,37 @@ function getLocalEvents(): EventItem[] {
 
 function setLocalEvents(items: EventItem[]): void {
   localStorage.setItem(LOCAL_EVENTS_KEY, JSON.stringify(items));
+}
+
+function getLocalReports(): ContactReportItem[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_REPORTS_KEY);
+    if (!raw) return [];
+    return JSON.parse(raw);
+  } catch {
+    return [];
+  }
+}
+
+function setLocalReports(items: ContactReportItem[]): void {
+  localStorage.setItem(LOCAL_REPORTS_KEY, JSON.stringify(items));
+}
+
+function getLocalImportantDates(): ImportantDateItem[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_IMPORTANT_DATES_KEY);
+    if (!raw) {
+      localStorage.setItem(LOCAL_IMPORTANT_DATES_KEY, JSON.stringify(INITIAL_IMPORTANT_DATES));
+      return INITIAL_IMPORTANT_DATES;
+    }
+    return JSON.parse(raw);
+  } catch {
+    return INITIAL_IMPORTANT_DATES;
+  }
+}
+
+function setLocalImportantDates(items: ImportantDateItem[]): void {
+  localStorage.setItem(LOCAL_IMPORTANT_DATES_KEY, JSON.stringify(items));
 }
 
 // Unified Service APIs
@@ -212,6 +245,117 @@ export const DataService = {
     setLocalEvents(current);
   },
 
+  // Contact Misinformation Reports
+  async fetchReports(): Promise<ContactReportItem[]> {
+    if (db) {
+      try {
+        const colRef = collection(db, 'contact_reports');
+        const snap = await getDocs(colRef);
+        const items = snap.docs.map(d => ({ ...d.data(), id: d.id } as ContactReportItem));
+        items.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+        return items;
+      } catch (err) {
+        console.error('[Firebase] Error fetching contact reports from Firestore:', err);
+        return getLocalReports();
+      }
+    }
+    return getLocalReports();
+  },
+
+  async updateReportStatus(
+    reportId: string,
+    contactId: string,
+    status: ReportStatus
+  ): Promise<void> {
+    const updatedAt = new Date().toISOString();
+
+    if (db) {
+      try {
+        await setDoc(
+          doc(db, 'contact_reports', reportId),
+          { status, updatedAt },
+          { merge: true }
+        );
+        if (contactId) {
+          await setDoc(
+            doc(db, 'contacts', contactId, 'reports', reportId),
+            { status, updatedAt },
+            { merge: true }
+          ).catch(() => {});
+        }
+        return;
+      } catch (err) {
+        console.error('[Firebase] Error updating report status in Firestore:', err);
+      }
+    }
+
+    const current = getLocalReports();
+    const updated = current.map(r =>
+      r.id === reportId ? { ...r, status, updatedAt } : r
+    );
+    setLocalReports(updated);
+  },
+
+  // Important Dates
+  async fetchImportantDates(): Promise<ImportantDateItem[]> {
+    if (db) {
+      try {
+        const colRef = collection(db, 'important_dates');
+        const snap = await getDocs(colRef);
+        if (snap.empty) {
+          for (const d of INITIAL_IMPORTANT_DATES) {
+            await setDoc(doc(db, 'important_dates', d.id), d);
+          }
+          return INITIAL_IMPORTANT_DATES;
+        }
+        return snap.docs.map(d => ({ ...d.data(), id: d.id } as ImportantDateItem));
+      } catch (err) {
+        console.error('[Firebase] Error fetching important dates from Firestore:', err);
+        return getLocalImportantDates();
+      }
+    }
+    return getLocalImportantDates();
+  },
+
+  async saveImportantDate(item: ImportantDateItem): Promise<void> {
+    const itemWithTimestamp: ImportantDateItem = {
+      ...item,
+      updatedAt: new Date().toISOString(),
+    };
+
+    if (db) {
+      try {
+        await setDoc(doc(db, 'important_dates', item.id), itemWithTimestamp, { merge: true });
+        return;
+      } catch (err) {
+        console.error('[Firebase] Error saving important date to Firestore:', err);
+      }
+    }
+
+    const current = getLocalImportantDates();
+    const index = current.findIndex(d => d.id === item.id);
+    if (index >= 0) {
+      current[index] = itemWithTimestamp;
+    } else {
+      current.unshift(itemWithTimestamp);
+    }
+    setLocalImportantDates(current);
+  },
+
+  async deleteImportantDate(id: string): Promise<void> {
+    if (db) {
+      try {
+        await deleteDoc(doc(db, 'important_dates', id));
+        return;
+      } catch (err) {
+        console.error('[Firebase] Error deleting important date from Firestore:', err);
+      }
+    }
+
+    const current = getLocalImportantDates().filter(d => d.id !== id);
+    setLocalImportantDates(current);
+  },
+
   // Re-seed all data to default baseline
   async seedAll(): Promise<void> {
     if (db) {
@@ -222,12 +366,16 @@ export const DataService = {
         for (const e of INITIAL_EVENTS) {
           await setDoc(doc(db, 'events', e.id), e);
         }
+        for (const d of INITIAL_IMPORTANT_DATES) {
+          await setDoc(doc(db, 'important_dates', d.id), d);
+        }
       } catch (err) {
         console.error('[Firebase] Error seeding Firestore:', err);
       }
     }
     setLocalContacts(INITIAL_CONTACTS);
     setLocalEvents(INITIAL_EVENTS);
+    setLocalImportantDates(INITIAL_IMPORTANT_DATES);
   },
 
   // Export JSON backup
@@ -236,6 +384,8 @@ export const DataService = {
       exportedAt: new Date().toISOString(),
       contacts: getLocalContacts(),
       events: getLocalEvents(),
+      importantDates: getLocalImportantDates(),
+      reports: getLocalReports(),
     };
     return JSON.stringify(payload, null, 2);
   },
@@ -245,6 +395,7 @@ export const DataService = {
     const parsed = JSON.parse(rawJson);
     const contacts: ContactItem[] = parsed.contacts || [];
     const events: EventItem[] = parsed.events || [];
+    const importantDates: ImportantDateItem[] = parsed.importantDates || [];
 
     if (db) {
       for (const c of contacts) {
@@ -253,10 +404,16 @@ export const DataService = {
       for (const e of events) {
         await setDoc(doc(db, 'events', e.id), e);
       }
+      for (const d of importantDates) {
+        await setDoc(doc(db, 'important_dates', d.id), d);
+      }
     }
 
     setLocalContacts(contacts);
     setLocalEvents(events);
+    if (importantDates.length > 0) {
+      setLocalImportantDates(importantDates);
+    }
     return { contactsCount: contacts.length, eventsCount: events.length };
   },
 };

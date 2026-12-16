@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { ContactItem, ContactCategory } from '../types';
-import { Search, Plus, Edit2, Trash2, Copy, Phone, ExternalLink, ShieldAlert } from 'lucide-react';
+import { Search, Plus, Edit2, Trash2, Copy, Phone, ExternalLink, ShieldAlert, Flag } from 'lucide-react';
 
 interface DirectoryManagerProps {
   contacts: ContactItem[];
   selectedContactId?: string;
+  pendingReportCounts?: Record<string, number>;
   onAdd: () => void;
   onEdit: (contact: ContactItem) => void;
   onDelete: (id: string) => void;
@@ -15,6 +16,7 @@ interface DirectoryManagerProps {
 export const DirectoryManager: React.FC<DirectoryManagerProps> = ({
   contacts,
   selectedContactId,
+  pendingReportCounts = {},
   onAdd,
   onEdit,
   onDelete,
@@ -39,9 +41,9 @@ export const DirectoryManager: React.FC<DirectoryManagerProps> = ({
 
   const categories: { id: ContactCategory; labelEn: string; labelAr: string }[] = [
     { id: 'all', labelEn: 'All Contacts', labelAr: 'جميع الجهات' },
-    { id: 'government', labelEn: 'Government', labelAr: 'حكومي' },
+    { id: 'government', labelEn: 'Government Agency', labelAr: 'الجهات الحكومية' },
     { id: 'privateSector', labelEn: 'Private Sector', labelAr: 'القطاع الخاص' },
-    { id: 'contactCenters', labelEn: 'Contact Centers', labelAr: 'مراكز الاتصال' },
+    { id: 'contactCenters', labelEn: 'Contacts', labelAr: 'جهات الاتصال' },
     { id: 'emergency', labelEn: 'Emergency', labelAr: 'طوارئ' },
   ];
 
@@ -127,8 +129,14 @@ export const DirectoryManager: React.FC<DirectoryManagerProps> = ({
                     }`}
                   >
                     <td className="py-3 px-4">
-                      <div className="font-bold text-slate-900 group-hover:text-brand-purple transition">
-                        {c.nameEn}
+                      <div className="font-bold text-slate-900 group-hover:text-brand-purple transition flex items-center gap-1.5 flex-wrap">
+                        <span>{c.nameEn}</span>
+                        {(pendingReportCounts[c.id] || 0) > 0 && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">
+                            <Flag className="w-2.5 h-2.5" />
+                            {pendingReportCounts[c.id]}
+                          </span>
+                        )}
                       </div>
                       <div className="text-[11px] text-slate-500 font-cairo">
                         {c.nameAr}

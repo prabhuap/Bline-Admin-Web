@@ -18,6 +18,8 @@ export interface ContactItem {
   email?: string;
   website?: string;
   location?: string;
+  workingHoursEn?: string;
+  workingHoursAr?: string;
   isEmergency?: boolean;
   iconName?: string;
   updatedAt?: string;
@@ -43,5 +45,39 @@ export interface EventItem {
   website?: string;
   gradientTheme: EventGradient;
   isPromoted?: boolean;
+  updatedAt?: string;
+}
+
+export type ReportStatus = 'pending' | 'resolved' | 'dismissed';
+
+export interface ContactReportItem {
+  id: string;
+  contactId: string;
+  contactNameEn: string;
+  contactNameAr: string;
+  contactData: ContactItem;
+  reportedFields: string[];
+  description: string;
+  reporterName?: string;
+  reporterPhone?: string;
+  status: ReportStatus;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export type ImportantDateCategory = 'national' | 'holiday' | 'religious' | 'international';
+
+export type ImportantDateCardStyle = 'royal' | 'emerald' | 'violet' | 'neutral';
+
+export interface ImportantDateItem {
+  id: string;
+  titleEn: string;
+  titleAr: string;
+  startDate: string; // YYYY-MM-DD
+  endDate: string;   // YYYY-MM-DD
+  category: ImportantDateCategory;
+  cardStyle: ImportantDateCardStyle;
+  descriptionEn?: string;
+  descriptionAr?: string;
   updatedAt?: string;
 }

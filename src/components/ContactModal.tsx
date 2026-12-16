@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { ContactItem, ContactCategory } from '../types';
-import { X, Check, AlertCircle, Phone, Globe, ShieldAlert } from 'lucide-react';
+import { ContactItem, ContactCategory, ContactReportItem } from '../types';
+import { X, Check, AlertCircle, Phone, Globe, ShieldAlert, Flag } from 'lucide-react';
 
 interface ContactModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSave: (contact: ContactItem) => void;
   initialData?: ContactItem | null;
+  activeReport?: ContactReportItem | null;
   onFormChange?: (contact: Partial<ContactItem>) => void;
 }
 
@@ -15,6 +16,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
   onClose,
   onSave,
   initialData,
+  activeReport,
   onFormChange,
 }) => {
   const [formData, setFormData] = useState<ContactItem>({
@@ -35,6 +37,8 @@ export const ContactModal: React.FC<ContactModalProps> = ({
     email: '',
     website: '',
     location: '',
+    workingHoursEn: 'Sun - Thu / 08:00 am - 04:00 pm',
+    workingHoursAr: 'الأحد - الخميس / 08:00 ص - 04:00 م',
     isEmergency: false,
     iconName: '',
   });
@@ -62,7 +66,9 @@ export const ContactModal: React.FC<ContactModalProps> = ({
         snapchatHandle: '',
         email: '',
         website: '',
-        location: 'Riyadh, Saudi Arabia',
+        location: '',
+        workingHoursEn: 'Sun - Thu / 08:00 am - 04:00 pm',
+        workingHoursAr: 'الأحد - الخميس / 08:00 ص - 04:00 م',
         isEmergency: false,
         iconName: '',
       });
@@ -118,6 +124,24 @@ export const ContactModal: React.FC<ContactModalProps> = ({
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
+          {activeReport && (
+            <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5">
+              <div className="flex items-center gap-2 text-xs font-bold text-amber-900">
+                <Flag className="w-4 h-4 text-amber-600" />
+                <span>Reviewing User Misinformation Report</span>
+              </div>
+              {activeReport.reportedFields.length > 0 && (
+                <p className="text-xs text-amber-800">
+                  <strong>Reported Fields:</strong> {activeReport.reportedFields.join(', ')}
+                </p>
+              )}
+              {activeReport.description && (
+                <p className="text-xs text-amber-900 bg-white/70 rounded-lg p-2 border border-amber-200/70">
+                  {activeReport.description}
+                </p>
+              )}
+            </div>
+          )}
           {/* Dual-Pane Bilingual Section */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-50/60 p-5 rounded-xl border border-slate-200">
             {/* English Column (LTR) */}
@@ -266,9 +290,9 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                   onChange={(e) => updateField('category', e.target.value as ContactCategory)}
                   className="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-purple/20"
                 >
-                  <option value="government">Government (حكومي)</option>
+                  <option value="government">Government Agency (الجهات الحكومية)</option>
                   <option value="privateSector">Private Sector (القطاع الخاص)</option>
-                  <option value="contactCenters">Contact Centers (مراكز الاتصال)</option>
+                  <option value="contactCenters">Contacts (جهات الاتصال)</option>
                   <option value="emergency">Emergency (الطوارئ)</option>
                 </select>
               </div>
@@ -316,7 +340,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Official Website URL
@@ -332,14 +356,27 @@ export const ContactModal: React.FC<ContactModalProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Location / HQ Address
+                  Customer Center Working Times (EN)
                 </label>
                 <input
                   type="text"
-                  value={formData.location || ''}
-                  onChange={(e) => updateField('location', e.target.value)}
-                  placeholder="e.g. Riyadh, Saudi Arabia"
+                  value={formData.workingHoursEn || ''}
+                  onChange={(e) => updateField('workingHoursEn', e.target.value)}
+                  placeholder="e.g. 24/7 (All Days)"
                   className="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-purple/20"
+                />
+              </div>
+
+              <div dir="rtl">
+                <label className="block text-xs font-bold text-slate-700 mb-1 font-cairo">
+                  أوقات عمل مركز العملاء (AR)
+                </label>
+                <input
+                  type="text"
+                  value={formData.workingHoursAr || ''}
+                  onChange={(e) => updateField('workingHoursAr', e.target.value)}
+                  placeholder="مثال: على مدار الساعة (24/7)"
+                  className="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-purple/20 font-cairo"
                 />
               </div>
             </div>

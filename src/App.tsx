@@ -4,26 +4,35 @@ import { DirectoryManager } from './components/DirectoryManager';
 import { ContactModal } from './components/ContactModal';
 import { EventsManager } from './components/EventsManager';
 import { EventModal } from './components/EventModal';
+import { ReportsManager } from './components/ReportsManager';
+import { ImportantDatesManager } from './components/ImportantDatesManager';
+import { ImportantDateModal } from './components/ImportantDateModal';
 import { LivePreview } from './components/LivePreview';
 import { DataService } from './services/firebase';
-import { ContactItem, EventItem } from './types';
-import { BookOpen, Calendar } from 'lucide-react';
+import { ContactItem, EventItem, ContactReportItem, ReportStatus, ImportantDateItem } from './types';
+import { BookOpen, Calendar, Flag, CalendarDays } from 'lucide-react';
 
 export const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'directory' | 'events'>('directory');
+  const [activeTab, setActiveTab] = useState<'directory' | 'events' | 'importantDates' | 'reports'>('directory');
   const [uiLang, setUiLang] = useState<'en' | 'ar'>('en');
 
   // Data States
   const [contacts, setContacts] = useState<ContactItem[]>([]);
   const [events, setEvents] = useState<EventItem[]>([]);
+  const [importantDates, setImportantDates] = useState<ImportantDateItem[]>([]);
+  const [reports, setReports] = useState<ContactReportItem[]>([]);
   const [initialLoading, setInitialLoading] = useState<boolean>(true);
 
   // Modals
   const [contactModalOpen, setContactModalOpen] = useState(false);
   const [editingContact, setEditingContact] = useState<ContactItem | null>(null);
+  const [reviewingReport, setReviewingReport] = useState<ContactReportItem | null>(null);
 
   const [eventModalOpen, setEventModalOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
+
+  const [importantDateModalOpen, setImportantDateModalOpen] = useState(false);
+  const [editingImportantDate, setEditingImportantDate] = useState<ImportantDateItem | null>(null);
 
   // Previews
   const [previewContact, setPreviewContact] = useState<Partial<ContactItem> | null>(null);
@@ -32,12 +41,16 @@ export const App: React.FC = () => {
   const loadData = async (showLoadingScreen = false) => {
     if (showLoadingScreen) setInitialLoading(true);
     try {
-      const [c, e] = await Promise.all([
+      const [c, e, d, r] = await Promise.all([
         DataService.fetchContacts(),
         DataService.fetchEvents(),
+        DataService.fetchImportantDates(),
+        DataService.fetchReports(),
       ]);
       setContacts(c);
       setEvents(e);
+      setImportantDates(d);
+      setReports(r);
       if (c.length > 0 && !previewContact) {
         setPreviewContact(c[0]);
       }
@@ -72,10 +85,42 @@ export const App: React.FC = () => {
     // 2. Persist to Firestore in background without full-page reloads
     try {
       await DataService.saveContact(contact);
+      if (reviewingReport && reviewingReport.contactId === contact.id) {
+        await handleUpdateReportStatus(reviewingReport, 'resolved');
+        setReviewingReport(null);
+      }
     } catch (err) {
       console.error('Failed to sync contact with Firestore:', err);
       await loadData(false);
     }
+  };
+
+  const handleUpdateReportStatus = async (
+    report: ContactReportItem,
+    status: ReportStatus
+  ) => {
+    setReports((prev) =>
+      prev.map((r) =>
+        r.id === report.id
+          ? { ...r, status, updatedAt: new Date().toISOString() }
+          : r
+      )
+    );
+    try {
+      await DataService.updateReportStatus(report.id, report.contactId, status);
+    } catch (err) {
+      console.error('Failed to update report status:', err);
+      await loadData(false);
+    }
+  };
+
+  const handleReviewAndFixReport = (report: ContactReportItem) => {
+    const existing = contacts.find((c) => c.id === report.contactId);
+    const contactToEdit = existing || report.contactData;
+    setReviewingReport(report);
+    setEditingContact(contactToEdit);
+    setPreviewContact(contactToEdit);
+    setContactModalOpen(true);
   };
 
   const handleDeleteContact = async (id: string) => {
@@ -135,6 +180,37 @@ export const App: React.FC = () => {
     }
   };
 
+  // Important Dates Actions
+  const handleSaveImportantDate = async (item: ImportantDateItem) => {
+    setImportantDates((prev) => {
+      const index = prev.findIndex((d) => d.id === item.id);
+      if (index >= 0) {
+        const next = [...prev];
+        next[index] = item;
+        return next;
+      }
+      return [item, ...prev];
+    });
+
+    try {
+      await DataService.saveImportantDate(item);
+    } catch (err) {
+      console.error('Failed to save important date to Firestore:', err);
+      await loadData(false);
+    }
+  };
+
+  const handleDeleteImportantDate = async (id: string) => {
+    setImportantDates((prev) => prev.filter((d) => d.id !== id));
+
+    try {
+      await DataService.deleteImportantDate(id);
+    } catch (err) {
+      console.error('Failed to delete important date from Firestore:', err);
+      await loadData(false);
+    }
+  };
+
   // Seed baseline
   const handleSeed = async () => {
     if (confirm('Reset directory and events to the official Saudi government & enterprise baseline?')) {
@@ -158,11 +234,11 @@ export const App: React.FC = () => {
 
       {/* Main Container */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {/* Navigation Tabs (Directory and Events only) */}
-        <div className="flex items-center space-x-2 rtl:space-x-reverse border-b border-slate-200 mb-6 pb-2">
+        {/* Navigation Tabs (Directory, Events, and Reported Issues) */}
+        <div className="flex items-center space-x-2 rtl:space-x-reverse border-b border-slate-200 mb-6 pb-2 overflow-x-auto">
           <button
             onClick={() => setActiveTab('directory')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition cursor-pointer ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition cursor-pointer whitespace-nowrap ${
               activeTab === 'directory'
                 ? 'bg-brand-purple text-white shadow-xs'
                 : 'text-slate-600 hover:bg-slate-100'
@@ -175,15 +251,49 @@ export const App: React.FC = () => {
 
           <button
             onClick={() => setActiveTab('events')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition cursor-pointer ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition cursor-pointer whitespace-nowrap ${
               activeTab === 'events'
                 ? 'bg-brand-purple text-white shadow-xs'
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
             <Calendar className="w-4 h-4" />
-            <span>{uiLang === 'en' ? 'Events & Important Dates' : 'الفعاليات والمناسبات'}</span>
+            <span>{uiLang === 'en' ? 'Explore Events' : 'فعاليات استكشف'}</span>
             <span className="text-xs bg-white/20 px-1.5 py-0.5 rounded-full">{events.length}</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('importantDates')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition cursor-pointer whitespace-nowrap ${
+              activeTab === 'importantDates'
+                ? 'bg-brand-purple text-white shadow-xs'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            <CalendarDays className="w-4 h-4" />
+            <span>{uiLang === 'en' ? 'Important Dates' : 'المناسبات المهمة'}</span>
+            <span className="text-xs bg-white/20 px-1.5 py-0.5 rounded-full">{importantDates.length}</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('reports')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition cursor-pointer whitespace-nowrap ${
+              activeTab === 'reports'
+                ? 'bg-brand-purple text-white shadow-xs'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            <Flag className="w-4 h-4" />
+            <span>{uiLang === 'en' ? 'Reported Issues' : 'بلاغات الأخطاء'}</span>
+            <span
+              className={`text-xs px-1.5 py-0.5 rounded-full ${
+                reports.filter((r) => r.status === 'pending').length > 0
+                  ? 'bg-amber-400 text-slate-900'
+                  : 'bg-white/20'
+              }`}
+            >
+              {reports.filter((r) => r.status === 'pending').length}
+            </span>
           </button>
         </div>
 
@@ -200,11 +310,19 @@ export const App: React.FC = () => {
                 <DirectoryManager
                   contacts={contacts}
                   selectedContactId={previewContact?.id}
+                  pendingReportCounts={reports
+                    .filter((r) => r.status === 'pending')
+                    .reduce<Record<string, number>>((acc, r) => {
+                      acc[r.contactId] = (acc[r.contactId] || 0) + 1;
+                      return acc;
+                    }, {})}
                   onAdd={() => {
+                    setReviewingReport(null);
                     setEditingContact(null);
                     setContactModalOpen(true);
                   }}
                   onEdit={(c) => {
+                    setReviewingReport(null);
                     setEditingContact(c);
                     setPreviewContact(c);
                     setContactModalOpen(true);
@@ -232,6 +350,36 @@ export const App: React.FC = () => {
                   uiLang={uiLang}
                 />
               )}
+
+              {activeTab === 'importantDates' && (
+                <ImportantDatesManager
+                  importantDates={importantDates}
+                  onAdd={() => {
+                    setEditingImportantDate(null);
+                    setImportantDateModalOpen(true);
+                  }}
+                  onEdit={(item) => {
+                    setEditingImportantDate(item);
+                    setImportantDateModalOpen(true);
+                  }}
+                  onDelete={handleDeleteImportantDate}
+                  onSelectForPreview={() => {}}
+                  uiLang={uiLang}
+                />
+              )}
+
+              {activeTab === 'reports' && (
+                <ReportsManager
+                  reports={reports}
+                  onReviewAndFix={handleReviewAndFixReport}
+                  onUpdateStatus={handleUpdateReportStatus}
+                  onSelectForPreview={(r) => {
+                    const existing = contacts.find((c) => c.id === r.contactId);
+                    setPreviewContact(existing || r.contactData);
+                  }}
+                  uiLang={uiLang}
+                />
+              )}
             </div>
 
             {/* Right Pane: Sticky Live Preview matching Flutter mobile design */}
@@ -239,8 +387,15 @@ export const App: React.FC = () => {
               <LivePreview
                 contactPreview={previewContact}
                 eventPreview={previewEvent}
-                activeTab={activeTab}
+                activeTab={
+                  activeTab === 'events'
+                    ? 'events'
+                    : activeTab === 'importantDates'
+                    ? 'importantDates'
+                    : 'directory'
+                }
                 allContacts={contacts}
+                importantDates={importantDates}
               />
             </div>
           </div>
@@ -250,9 +405,13 @@ export const App: React.FC = () => {
       {/* Contact Modal */}
       <ContactModal
         isOpen={contactModalOpen}
-        onClose={() => setContactModalOpen(false)}
+        onClose={() => {
+          setContactModalOpen(false);
+          setReviewingReport(null);
+        }}
         onSave={handleSaveContact}
         initialData={editingContact}
+        activeReport={reviewingReport}
         onFormChange={(partial) => setPreviewContact(partial)}
       />
 
@@ -263,6 +422,14 @@ export const App: React.FC = () => {
         onSave={handleSaveEvent}
         initialData={editingEvent}
         onFormChange={(partial) => setPreviewEvent(partial)}
+      />
+
+      {/* Important Date Modal */}
+      <ImportantDateModal
+        isOpen={importantDateModalOpen}
+        onClose={() => setImportantDateModalOpen(false)}
+        onSave={handleSaveImportantDate}
+        initialData={editingImportantDate}
       />
     </div>
   );

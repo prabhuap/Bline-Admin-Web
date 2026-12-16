@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
-import { ContactItem, EventItem } from '../types';
+import { ContactItem, EventItem, ImportantDateItem } from '../types';
 import {
   Phone,
   MessageCircle,
   ExternalLink,
   Mail,
   MapPin,
+  Clock,
+  Copy,
+  Contact,
   ChevronRight,
   Share2,
   Calendar,
@@ -23,13 +26,15 @@ import {
   MessageSquare,
   ShieldAlert,
   Sparkles,
+  PartyPopper,
 } from 'lucide-react';
 
 interface LivePreviewProps {
   contactPreview?: Partial<ContactItem> | null;
   eventPreview?: Partial<EventItem> | null;
-  activeTab?: 'directory' | 'events';
+  activeTab?: 'directory' | 'events' | 'importantDates';
   allContacts?: ContactItem[];
+  importantDates?: ImportantDateItem[];
 }
 
 export const LivePreview: React.FC<LivePreviewProps> = ({
@@ -37,9 +42,10 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
   eventPreview,
   activeTab = 'directory',
   allContacts = [],
+  importantDates = [],
 }) => {
   const [lang, setLang] = useState<'en' | 'ar'>('en');
-  const [viewMode, setViewMode] = useState<'directory' | 'sheet'>('directory');
+  const [viewMode, setViewMode] = useState<'directory' | 'sheet' | 'home'>('directory');
 
   const isAr = lang === 'ar';
 
@@ -61,7 +67,8 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
     snapchatHandle: 'amer_center',
     email: 'info@199099.gov.sa',
     website: 'amer.gov.sa',
-    location: 'Digital Government Authority, Riyadh',
+    workingHoursEn: '24/7 (All Days)',
+    workingHoursAr: 'على مدار الساعة (24/7)',
     isEmergency: false,
   };
 
@@ -69,6 +76,13 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
     ...defaultContact,
     ...(contactPreview || {}),
   } as ContactItem;
+
+  const hasWhatsapp = Boolean(
+    c.whatsapp &&
+      c.whatsapp.trim() &&
+      !['null', 'n/a', 'none', '-', '—'].includes(c.whatsapp.trim().toLowerCase()) &&
+      /\d/.test(c.whatsapp)
+  );
 
   // Baseline contact cards matching Screenshot 1
   const baselineCards: {
@@ -245,6 +259,16 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
               >
                 Sheet
               </button>
+              <button
+                onClick={() => setViewMode('home')}
+                className={`px-2 py-0.5 rounded-full font-medium transition cursor-pointer ${
+                  viewMode === 'home'
+                    ? 'bg-brand-purple text-white'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Home
+              </button>
             </div>
           )}
 
@@ -277,8 +301,84 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
           </div>
         </div>
 
-        {/* Directory Screen View (Matches Screenshot 1) */}
-        {activeTab === 'directory' ? (
+        {/* Directory / Home Screen View */}
+        {activeTab === 'directory' && viewMode === 'home' ? (
+          <div className="flex-1 flex flex-col pt-3 px-3 relative overflow-hidden">
+            <div className="flex items-center justify-between px-1 mb-3">
+              <div>
+                <div className="text-[10px] text-slate-400 font-medium">
+                  {isAr ? 'مرحباً بعودتك' : 'Welcome back'}
+                </div>
+                <h1 className="text-base font-extrabold text-slate-900 tracking-tight font-sans">
+                  Bline KSA
+                </h1>
+              </div>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#E6F9F3] text-[#00A878] border border-[#00C48C]/30">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#00C48C]" />
+                {isAr ? 'متاح' : 'Available'}
+              </span>
+            </div>
+
+            <div className="text-xs font-extrabold text-slate-900 px-1 mb-2">
+              {isAr ? 'الخدمات' : 'Services'}
+            </div>
+
+            {/* Horizontal scrollable compact Service Cards */}
+            <div className="flex items-stretch gap-2 overflow-x-auto no-scrollbar pb-2">
+              {[
+                {
+                  id: 'important-dates',
+                  title: isAr ? 'المناسبات المهمة' : 'Important Dates',
+                  icon: <Calendar className="w-4 h-4 text-[#00C48C]" />,
+                },
+                {
+                  id: 'business-invitations',
+                  title: isAr ? 'دعوات الأعمال' : 'Business Invitations',
+                  icon: (
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="w-4 h-4 text-[#00C48C]"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M9.6 4.8 C10.8 2.6, 13.2 2.6, 14.4 4.8" />
+                      <path d="M4.8 11.4 L4.8 5.2 Q4.8 4.8 5.2 4.8 L18.8 4.8 Q19.2 4.8 19.2 5.2 L19.2 11.4" />
+                      <line x1="9.2" y1="8.7" x2="12.2" y2="8.7" />
+                      <line x1="9.2" y1="11.3" x2="15.0" y2="11.3" />
+                      <polyline points="4.8,8.5 2.4,10.5 2.4,19.4 21.6,19.4 21.6,10.5 19.2,8.5" />
+                      <path d="M2.4 10.6 L10.7 15.8 Q12 16.5 13.3 15.8 L21.6 10.6" />
+                    </svg>
+                  ),
+                },
+                {
+                  id: 'greetings-card',
+                  title: isAr ? 'بطاقات التهنئة' : 'Greetings Card',
+                  icon: <PartyPopper className="w-4 h-4 text-[#00C48C]" />,
+                },
+                {
+                  id: 'company-profiles',
+                  title: isAr ? 'ملفات الشركات' : 'Company Profiles',
+                  icon: <Building2 className="w-4 h-4 text-[#00C48C]" />,
+                },
+              ].map((svc) => (
+                <div
+                  key={svc.id}
+                  className="w-[88px] h-[78px] flex-shrink-0 bg-white rounded-xl border border-slate-200/80 p-2 flex flex-col justify-between shadow-2xs"
+                >
+                  <div className="w-7 h-7 rounded-lg bg-[#E6F9F3] flex items-center justify-center">
+                    {svc.icon}
+                  </div>
+                  <div className="text-[10px] font-bold text-slate-900 leading-tight line-clamp-2">
+                    {svc.title}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : activeTab === 'directory' ? (
           <div className="flex-1 flex flex-col pt-3 px-3 relative overflow-hidden">
             {/* Title Header */}
             <h1 className="text-base font-extrabold text-slate-900 px-1 mb-3 tracking-tight font-sans">
@@ -308,16 +408,22 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
                 <span>{isAr ? 'جميع الأرقام' : 'All Numbers'}</span>
               </div>
 
-              {/* Government Pill */}
+              {/* Government Agency Pill */}
               <div className="flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 text-slate-700 rounded-full text-[10px] font-semibold border border-slate-200 flex-shrink-0">
                 <Building2 className="w-3 h-3 text-slate-500" />
-                <span>{isAr ? 'حكومي' : 'Government'}</span>
+                <span>{isAr ? 'الجهات الحكومية' : 'Government Agency'}</span>
               </div>
 
-              {/* Private Pill */}
+              {/* Private Sector Pill */}
               <div className="flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 text-slate-700 rounded-full text-[10px] font-semibold border border-slate-200 flex-shrink-0">
                 <Building2 className="w-3 h-3 text-slate-500" />
-                <span>{isAr ? 'خاص' : 'Private'}</span>
+                <span>{isAr ? 'القطاع الخاص' : 'Private Sector'}</span>
+              </div>
+
+              {/* Contacts Pill */}
+              <div className="flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 text-slate-700 rounded-full text-[10px] font-semibold border border-slate-200 flex-shrink-0">
+                <Contact className="w-3 h-3 text-slate-500" />
+                <span>{isAr ? 'جهات الاتصال' : 'Contacts'}</span>
               </div>
             </div>
 
@@ -440,13 +546,16 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
                       <div className="bg-[#F6F7F9] rounded-2xl px-4 py-2.5 flex items-center justify-between">
                         <div>
                           <div className="text-[10px] text-slate-500 font-medium">
-                            {isAr ? 'مركز الاتصال: (24/7)' : 'Contact Center: (24/7)'}
+                            {isAr ? 'مركز الاتصال:' : 'Contact Center:'}
                           </div>
                           <div className="text-sm font-bold text-slate-900 mt-0.5">
                             {c.shortNumber}
                           </div>
                         </div>
-                        <Phone className="w-4 h-4 text-slate-400" />
+                        <div className="flex items-center gap-2 text-slate-400">
+                          <Phone className="w-4 h-4" />
+                          <Copy className="w-3.5 h-3.5" />
+                        </div>
                       </div>
                     )}
 
@@ -461,12 +570,15 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
                             {c.email}
                           </div>
                         </div>
-                        <Mail className="w-4 h-4 text-slate-400" />
+                        <div className="flex items-center gap-2 text-slate-400">
+                          <Mail className="w-4 h-4" />
+                          <Copy className="w-3.5 h-3.5" />
+                        </div>
                       </div>
                     )}
 
                     {/* 3. WhatsApp Direct */}
-                    {c.whatsapp && (
+                    {hasWhatsapp && (
                       <div className="bg-[#F6F7F9] rounded-2xl px-4 py-2.5 flex items-center justify-between">
                         <div>
                           <div className="text-[10px] text-slate-500 font-medium">
@@ -476,7 +588,10 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
                             {c.whatsapp}
                           </div>
                         </div>
-                        <MessageSquare className="w-4 h-4 text-slate-400" />
+                        <div className="flex items-center gap-2 text-slate-400">
+                          <MessageSquare className="w-4 h-4" />
+                          <Copy className="w-3.5 h-3.5" />
+                        </div>
                       </div>
                     )}
 
@@ -495,20 +610,20 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
                       </div>
                     )}
 
-                    {/* 5. Headquarters Location */}
-                    {c.location && (
-                      <div className="bg-[#F6F7F9] rounded-2xl px-4 py-2.5 flex items-center justify-between">
-                        <div>
-                          <div className="text-[10px] text-slate-500 font-medium">
-                            {isAr ? 'المقر الرئيسي:' : 'Headquarters Location:'}
-                          </div>
-                          <div className="text-sm font-bold text-slate-900 mt-0.5">
-                            {c.location}
-                          </div>
+                    {/* 5. Customer Center Working Times */}
+                    <div className="bg-[#F6F7F9] rounded-2xl px-4 py-2.5 flex items-center justify-between">
+                      <div>
+                        <div className="text-[10px] text-slate-500 font-medium">
+                          {isAr ? 'أوقات عمل مركز العملاء:' : 'Customer Center Working Times:'}
                         </div>
-                        <MapPin className="w-4 h-4 text-slate-400" />
+                        <div className="text-sm font-bold text-slate-900 mt-0.5">
+                          {isAr
+                            ? c.workingHoursAr || 'الأحد - الخميس / 08:00 ص - 04:00 م'
+                            : c.workingHoursEn || 'Sun - Thu / 08:00 am - 04:00 pm'}
+                        </div>
                       </div>
-                    )}
+                      <Clock className="w-4 h-4 text-slate-400" />
+                    </div>
 
                     {/* 6. Direct / International Phone (if phone is different from shortNumber) */}
                     {c.phone && c.phone !== c.shortNumber && (
@@ -521,7 +636,10 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
                             {c.phone}
                           </div>
                         </div>
-                        <Phone className="w-4 h-4 text-slate-400" />
+                        <div className="flex items-center gap-2 text-slate-400">
+                          <Phone className="w-4 h-4" />
+                          <Copy className="w-3.5 h-3.5" />
+                        </div>
                       </div>
                     )}
                   </div>
@@ -576,7 +694,7 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
                       )}
 
                       {/* WhatsApp */}
-                      {c.whatsapp && (
+                      {hasWhatsapp && (
                         <div className="w-[88px] h-[92px] bg-white rounded-2xl shadow-xs border border-slate-100 flex flex-col items-center justify-center p-2 flex-shrink-0">
                           <div className="w-9 h-9 bg-[#25D366] text-white rounded-xl flex items-center justify-center shadow-xs">
                             <MessageCircle className="w-4 h-4" />
@@ -591,6 +709,87 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
                 </div>
               </div>
             )}
+          </div>
+        ) : activeTab === 'importantDates' ? (
+          /* Important Dates Timeline Preview */
+          <div className="flex-1 flex flex-col pt-3 px-3 relative overflow-hidden">
+            <h1 className="text-base font-extrabold text-slate-900 px-1 mb-2 tracking-tight font-sans">
+              {isAr ? 'المناسبات المهمة' : 'Important Dates'}
+            </h1>
+            <div className="flex items-center text-[9px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-200 pb-2 mb-3">
+              <span className="w-10">{isAr ? 'التاريخ' : 'DATE'}</span>
+              <span className="w-5" />
+              <span className="flex-1">{isAr ? 'المناسبات' : 'EVENTS'}</span>
+            </div>
+            <div className="space-y-3 flex-1 overflow-y-auto no-scrollbar pb-16">
+              {importantDates
+                .filter((d) => (d.endDate || d.startDate) >= new Date().toISOString().slice(0, 10))
+                .sort((a, b) => a.startDate.localeCompare(b.startDate))
+                .slice(0, 6)
+                .map((item, idx) => {
+                  const dt = new Date(`${item.startDate}T00:00:00`);
+                  const day = String(dt.getDate()).padStart(2, '0');
+                  const weekday = dt
+                    .toLocaleDateString(isAr ? 'ar-SA' : 'en-US', { weekday: 'short' })
+                    .toUpperCase();
+                  const isMultiDay = Boolean(item.endDate && item.endDate !== item.startDate);
+                  let rangeLabel = '';
+                  if (isMultiDay) {
+                    const endDt = new Date(`${item.endDate}T00:00:00`);
+                    const days = Math.max(1, Math.round((endDt.getTime() - dt.getTime()) / 86400000) + 1);
+                    const locale = isAr ? 'ar-SA' : 'en-US';
+                    const startMonth = dt.toLocaleDateString(locale, { month: 'short' });
+                    const endMonth = endDt.toLocaleDateString(locale, { month: 'short' });
+                    if (dt.getFullYear() === endDt.getFullYear() && dt.getMonth() === endDt.getMonth()) {
+                      rangeLabel = isAr
+                        ? `${dt.getDate()}-${endDt.getDate()} ${startMonth} (${days} أيام)`
+                        : `${startMonth} ${dt.getDate()}-${endDt.getDate()} (${days} Days)`;
+                    } else {
+                      rangeLabel = isAr
+                        ? `${dt.getDate()} ${startMonth} - ${endDt.getDate()} ${endMonth} (${days} أيام)`
+                        : `${startMonth} ${dt.getDate()} - ${endMonth} ${endDt.getDate()} (${days} Days)`;
+                    }
+                  }
+                  const cardBg =
+                    item.cardStyle === 'royal'
+                      ? 'bg-[#4F008C] text-white'
+                      : item.cardStyle === 'emerald'
+                      ? 'bg-[#00C48C] text-white'
+                      : item.cardStyle === 'violet'
+                      ? 'bg-[#7311D4] text-white'
+                      : 'bg-white text-slate-900 border border-slate-200';
+                  return (
+                    <div key={item.id} className="flex items-stretch gap-1">
+                      <div className="w-10 pt-1">
+                        <div className="text-sm font-extrabold leading-none text-slate-900">
+                          {day}
+                        </div>
+                        <div className="text-[8px] font-bold text-slate-400 mt-0.5">
+                          {weekday}
+                        </div>
+                      </div>
+                      <div className="w-5 flex flex-col items-center relative">
+                        <div className="w-px bg-slate-200 absolute top-0 bottom-0" />
+                        <div
+                          className={`mt-2 z-10 rounded-full ${
+                            idx === 0
+                              ? 'w-2.5 h-2.5 bg-[#00C48C] ring-2 ring-[#E6F9F3]'
+                              : 'w-2 h-2 bg-white border-2 border-slate-300'
+                          }`}
+                        />
+                      </div>
+                      <div className={`flex-1 rounded-lg px-3 py-2.5 text-[11px] font-semibold shadow-2xs flex items-center justify-between gap-2 ${cardBg}`}>
+                        <span>{isAr ? item.titleAr || item.titleEn : item.titleEn}</span>
+                        {rangeLabel && (
+                          <span className="text-[9px] opacity-85 whitespace-nowrap">
+                            {rangeLabel}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+            </div>
           </div>
         ) : (
           /* Events Screen Preview */
