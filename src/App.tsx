@@ -8,11 +8,23 @@ import { ReportsManager } from './components/ReportsManager';
 import { ImportantDatesManager } from './components/ImportantDatesManager';
 import { ImportantDateModal } from './components/ImportantDateModal';
 import { LivePreview } from './components/LivePreview';
+import { PublicInfoPage } from './components/PublicInfoPage';
 import { DataService } from './services/firebase';
 import { ContactItem, EventItem, ContactReportItem, ReportStatus, ImportantDateItem } from './types';
 import { BookOpen, Calendar, Flag, CalendarDays } from 'lucide-react';
 
+function detectPublicPage(): 'admin' | 'privacy' | 'support' {
+  if (typeof window === 'undefined') return 'admin';
+  const path = window.location.pathname.toLowerCase();
+  const params = new URLSearchParams(window.location.search);
+  const queryPage = (params.get('page') || '').toLowerCase();
+  if (path.includes('privacy') || queryPage === 'privacy') return 'privacy';
+  if (path.includes('support') || queryPage === 'support') return 'support';
+  return 'admin';
+}
+
 export const App: React.FC = () => {
+  const [publicPage, setPublicPage] = useState<'admin' | 'privacy' | 'support'>(detectPublicPage);
   const [activeTab, setActiveTab] = useState<'directory' | 'events' | 'importantDates' | 'reports'>('directory');
   const [uiLang, setUiLang] = useState<'en' | 'ar'>('en');
 
@@ -64,9 +76,35 @@ export const App: React.FC = () => {
     }
   };
 
+  const navigatePublicPage = (next: 'admin' | 'privacy' | 'support') => {
+    setPublicPage(next);
+    if (typeof window !== 'undefined') {
+      const targetUrl =
+        next === 'privacy'
+          ? '?page=privacy'
+          : next === 'support'
+          ? '?page=support'
+          : window.location.pathname;
+      window.history.pushState({}, '', targetUrl);
+    }
+  };
+
   useEffect(() => {
     loadData(true);
+    const onPopState = () => setPublicPage(detectPublicPage());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
   }, []);
+
+  if (publicPage === 'privacy' || publicPage === 'support') {
+    return (
+      <PublicInfoPage
+        page={publicPage}
+        onBackToAdmin={() => navigatePublicPage('admin')}
+        onSwitchPage={(p) => navigatePublicPage(p)}
+      />
+    );
+  }
 
   // Contact Actions — In-place line-item updates with zero full-page refresh
   const handleSaveContact = async (contact: ContactItem) => {
@@ -431,6 +469,25 @@ export const App: React.FC = () => {
         onSave={handleSaveImportantDate}
         initialData={editingImportantDate}
       />
+
+      {/* Footer Links for Privacy Policy & Support */}
+      <footer className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 border-t border-slate-200 mt-8 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+        <span>Bline KSA Admin Portal</span>
+        <div className="flex items-center gap-4">
+          <button
+            onClick={() => navigatePublicPage('privacy')}
+            className="hover:text-[#4F008C] font-medium underline cursor-pointer"
+          >
+            Privacy Policy
+          </button>
+          <button
+            onClick={() => navigatePublicPage('support')}
+            className="hover:text-[#4F008C] font-medium underline cursor-pointer"
+          >
+            Support
+          </button>
+        </div>
+      </footer>
     </div>
   );
 };
