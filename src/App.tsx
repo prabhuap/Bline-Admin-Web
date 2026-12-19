@@ -7,11 +7,13 @@ import { EventModal } from './components/EventModal';
 import { ReportsManager } from './components/ReportsManager';
 import { ImportantDatesManager } from './components/ImportantDatesManager';
 import { ImportantDateModal } from './components/ImportantDateModal';
+import { NotificationsManager } from './components/NotificationsManager';
+import { NotificationModal } from './components/NotificationModal';
 import { LivePreview } from './components/LivePreview';
 import { PublicInfoPage } from './components/PublicInfoPage';
 import { DataService } from './services/firebase';
-import { ContactItem, EventItem, ContactReportItem, ReportStatus, ImportantDateItem } from './types';
-import { BookOpen, Calendar, Flag, CalendarDays } from 'lucide-react';
+import { ContactItem, EventItem, ContactReportItem, ReportStatus, ImportantDateItem, NotificationItem, AppUserItem } from './types';
+import { BookOpen, Calendar, Flag, CalendarDays, Bell } from 'lucide-react';
 
 function detectPublicPage(): 'admin' | 'privacy' | 'terms' | 'support' {
   if (typeof window === 'undefined') return 'admin';
@@ -26,7 +28,7 @@ function detectPublicPage(): 'admin' | 'privacy' | 'terms' | 'support' {
 
 export const App: React.FC = () => {
   const [publicPage, setPublicPage] = useState<'admin' | 'privacy' | 'terms' | 'support'>(detectPublicPage);
-  const [activeTab, setActiveTab] = useState<'directory' | 'events' | 'importantDates' | 'reports'>('directory');
+  const [activeTab, setActiveTab] = useState<'directory' | 'events' | 'importantDates' | 'notifications' | 'reports'>('directory');
   const [uiLang, setUiLang] = useState<'en' | 'ar'>('en');
 
   // Data States
@@ -34,6 +36,8 @@ export const App: React.FC = () => {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [importantDates, setImportantDates] = useState<ImportantDateItem[]>([]);
   const [reports, setReports] = useState<ContactReportItem[]>([]);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [users, setUsers] = useState<AppUserItem[]>([]);
   const [initialLoading, setInitialLoading] = useState<boolean>(true);
 
   // Modals
@@ -47,6 +51,9 @@ export const App: React.FC = () => {
   const [importantDateModalOpen, setImportantDateModalOpen] = useState(false);
   const [editingImportantDate, setEditingImportantDate] = useState<ImportantDateItem | null>(null);
 
+  const [notificationModalOpen, setNotificationModalOpen] = useState(false);
+  const [editingNotification, setEditingNotification] = useState<NotificationItem | null>(null);
+
   // Previews
   const [previewContact, setPreviewContact] = useState<Partial<ContactItem> | null>(null);
   const [previewEvent, setPreviewEvent] = useState<Partial<EventItem> | null>(null);
@@ -54,16 +61,20 @@ export const App: React.FC = () => {
   const loadData = async (showLoadingScreen = false) => {
     if (showLoadingScreen) setInitialLoading(true);
     try {
-      const [c, e, d, r] = await Promise.all([
+      const [c, e, d, r, n, u] = await Promise.all([
         DataService.fetchContacts(),
         DataService.fetchEvents(),
         DataService.fetchImportantDates(),
         DataService.fetchReports(),
+        DataService.fetchNotifications(),
+        DataService.fetchUsers(),
       ]);
       setContacts(c);
       setEvents(e);
       setImportantDates(d);
       setReports(r);
+      setNotifications(n);
+      setUsers(u);
       if (c.length > 0 && !previewContact) {
         setPreviewContact(c[0]);
       }
@@ -252,6 +263,37 @@ export const App: React.FC = () => {
     }
   };
 
+  // Notifications Actions
+  const handleSaveNotification = async (item: NotificationItem) => {
+    setNotifications((prev) => {
+      const idx = prev.findIndex((n) => n.id === item.id);
+      if (idx >= 0) {
+        const next = [...prev];
+        next[idx] = item;
+        return next;
+      }
+      return [item, ...prev];
+    });
+
+    try {
+      await DataService.saveNotification(item);
+    } catch (err) {
+      console.error('Failed to save notification to Firestore:', err);
+      await loadData(false);
+    }
+  };
+
+  const handleDeleteNotification = async (id: string) => {
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
+
+    try {
+      await DataService.deleteNotification(id);
+    } catch (err) {
+      console.error('Failed to delete notification from Firestore:', err);
+      await loadData(false);
+    }
+  };
+
   // Seed baseline
   const handleSeed = async () => {
     if (confirm('Reset directory and events to the official Saudi government & enterprise baseline?')) {
@@ -314,6 +356,19 @@ export const App: React.FC = () => {
             <CalendarDays className="w-4 h-4" />
             <span>{uiLang === 'en' ? 'Important Dates' : 'المناسبات المهمة'}</span>
             <span className="text-xs bg-white/20 px-1.5 py-0.5 rounded-full">{importantDates.length}</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('notifications')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition cursor-pointer whitespace-nowrap ${
+              activeTab === 'notifications'
+                ? 'bg-brand-purple text-white shadow-xs'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            <Bell className="w-4 h-4" />
+            <span>{uiLang === 'en' ? 'Notifications' : 'الإشعارات'}</span>
+            <span className="text-xs bg-white/20 px-1.5 py-0.5 rounded-full">{notifications.length}</span>
           </button>
 
           <button
@@ -409,6 +464,23 @@ export const App: React.FC = () => {
                 />
               )}
 
+              {activeTab === 'notifications' && (
+                <NotificationsManager
+                  notifications={notifications}
+                  users={users}
+                  onAdd={() => {
+                    setEditingNotification(null);
+                    setNotificationModalOpen(true);
+                  }}
+                  onEdit={(n) => {
+                    setEditingNotification(n);
+                    setNotificationModalOpen(true);
+                  }}
+                  onDelete={handleDeleteNotification}
+                  uiLang={uiLang}
+                />
+              )}
+
               {activeTab === 'reports' && (
                 <ReportsManager
                   reports={reports}
@@ -471,6 +543,15 @@ export const App: React.FC = () => {
         onClose={() => setImportantDateModalOpen(false)}
         onSave={handleSaveImportantDate}
         initialData={editingImportantDate}
+      />
+
+      {/* Notification Modal */}
+      <NotificationModal
+        isOpen={notificationModalOpen}
+        onClose={() => setNotificationModalOpen(false)}
+        onSave={handleSaveNotification}
+        initialData={editingNotification}
+        users={users}
       />
 
       {/* Footer Links for Privacy Policy & Support */}

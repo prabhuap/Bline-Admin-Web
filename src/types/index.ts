@@ -81,3 +81,38 @@ export interface ImportantDateItem {
   descriptionAr?: string;
   updatedAt?: string;
 }
+
+export type NotificationType = 'info' | 'alert' | 'event' | 'update';
+
+export interface NotificationViewer {
+  uid: string;
+  name?: string;
+  phone?: string;
+  readAt: string;
+}
+
+export interface NotificationItem {
+  id: string;
+  titleEn: string;
+  titleAr: string;
+  bodyEn: string;
+  bodyAr: string;
+  type: NotificationType;
+  targetType: 'all' | 'selected';
+  targetUserIds: string[];
+  readBy: Record<string, NotificationViewer>;
+  deletedBy: string[];
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface AppUserItem {
+  uid: string;
+  customName?: string;
+  displayNameEn?: string;
+  phoneNumber?: string;
+  formattedPhone?: string;
+  jobTitle?: string;
+  company?: string;
+  email?: string;
+}

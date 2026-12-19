@@ -8,7 +8,7 @@ import {
   deleteDoc,
   Firestore,
 } from 'firebase/firestore';
-import { ContactItem, EventItem, ContactReportItem, ReportStatus, ImportantDateItem } from '../types';
+import { ContactItem, EventItem, ContactReportItem, ReportStatus, ImportantDateItem, NotificationItem, AppUserItem } from '../types';
 import { INITIAL_CONTACTS, INITIAL_EVENTS, INITIAL_IMPORTANT_DATES } from '../data/seedData';
 
 // Firebase configuration from environment
@@ -48,6 +48,7 @@ const LOCAL_CONTACTS_KEY = 'bline_contacts_store';
 const LOCAL_EVENTS_KEY = 'bline_events_store';
 const LOCAL_REPORTS_KEY = 'bline_contact_reports_store';
 const LOCAL_IMPORTANT_DATES_KEY = 'bline_important_dates_store';
+const LOCAL_NOTIFICATIONS_KEY = 'bline_notifications_store';
 
 function getLocalContacts(): ContactItem[] {
   try {
@@ -112,6 +113,20 @@ function getLocalImportantDates(): ImportantDateItem[] {
 
 function setLocalImportantDates(items: ImportantDateItem[]): void {
   localStorage.setItem(LOCAL_IMPORTANT_DATES_KEY, JSON.stringify(items));
+}
+
+function getLocalNotifications(): NotificationItem[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_NOTIFICATIONS_KEY);
+    if (!raw) return [];
+    return JSON.parse(raw);
+  } catch {
+    return [];
+  }
+}
+
+function setLocalNotifications(items: NotificationItem[]): void {
+  localStorage.setItem(LOCAL_NOTIFICATIONS_KEY, JSON.stringify(items));
 }
 
 // Unified Service APIs
@@ -354,6 +369,81 @@ export const DataService = {
 
     const current = getLocalImportantDates().filter(d => d.id !== id);
     setLocalImportantDates(current);
+  },
+
+  // App Users (for targeted notifications)
+  async fetchUsers(): Promise<AppUserItem[]> {
+    if (!db) return [];
+    try {
+      const snap = await getDocs(collection(db, 'users'));
+      return snap.docs.map(d => ({
+        uid: d.id,
+        ...(d.data() as Omit<AppUserItem, 'uid'>),
+      }));
+    } catch (err) {
+      console.error('[Firebase] Error fetching users from Firestore:', err);
+      return [];
+    }
+  },
+
+  // Notifications
+  async fetchNotifications(): Promise<NotificationItem[]> {
+    if (db) {
+      try {
+        const snap = await getDocs(collection(db, 'notifications'));
+        const items = snap.docs.map(d => ({
+          ...(d.data() as NotificationItem),
+          id: d.id,
+          readBy: (d.data().readBy as NotificationItem['readBy']) || {},
+          deletedBy: (d.data().deletedBy as string[]) || [],
+          targetUserIds: (d.data().targetUserIds as string[]) || [],
+        }));
+        items.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+        return items;
+      } catch (err) {
+        console.error('[Firebase] Error fetching notifications from Firestore:', err);
+        return getLocalNotifications();
+      }
+    }
+    return getLocalNotifications();
+  },
+
+  async saveNotification(item: NotificationItem): Promise<void> {
+    const payload: NotificationItem = {
+      ...item,
+      updatedAt: new Date().toISOString(),
+    };
+
+    if (db) {
+      try {
+        await setDoc(doc(db, 'notifications', item.id), payload, { merge: true });
+        return;
+      } catch (err) {
+        console.error('[Firebase] Error saving notification to Firestore:', err);
+      }
+    }
+
+    const current = getLocalNotifications();
+    const idx = current.findIndex(n => n.id === item.id);
+    if (idx >= 0) {
+      current[idx] = payload;
+    } else {
+      current.unshift(payload);
+    }
+    setLocalNotifications(current);
+  },
+
+  async deleteNotification(id: string): Promise<void> {
+    if (db) {
+      try {
+        await deleteDoc(doc(db, 'notifications', id));
+        return;
+      } catch (err) {
+        console.error('[Firebase] Error deleting notification from Firestore:', err);
+      }
+    }
+    const current = getLocalNotifications().filter(n => n.id !== id);
+    setLocalNotifications(current);
   },
 
   // Re-seed all data to default baseline
