@@ -1,10 +1,10 @@
 import React from 'react';
-import { ShieldCheck, LifeBuoy, ArrowLeft, Mail, Trash2, AlertCircle } from 'lucide-react';
+import { ShieldCheck, LifeBuoy, ArrowLeft, Mail, Trash2, AlertCircle, FileText } from 'lucide-react';
 
 interface PublicInfoPageProps {
-  page: 'privacy' | 'support';
+  page: 'privacy' | 'terms' | 'support';
   onBackToAdmin: () => void;
-  onSwitchPage: (page: 'privacy' | 'support') => void;
+  onSwitchPage: (page: 'privacy' | 'terms' | 'support') => void;
 }
 
 export const PublicInfoPage: React.FC<PublicInfoPageProps> = ({
@@ -26,7 +26,11 @@ export const PublicInfoPage: React.FC<PublicInfoPageProps> = ({
                 Bline KSA
               </div>
               <div className="text-[11px] text-slate-500 mt-0.5">
-                {page === 'privacy' ? 'Privacy Policy' : 'App Support'}
+                {page === 'privacy'
+                  ? 'Privacy Policy'
+                  : page === 'terms'
+                  ? 'Terms & Conditions'
+                  : 'App Support'}
               </div>
             </div>
           </div>
@@ -41,6 +45,16 @@ export const PublicInfoPage: React.FC<PublicInfoPageProps> = ({
               }`}
             >
               Privacy Policy
+            </button>
+            <button
+              onClick={() => onSwitchPage('terms')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                page === 'terms'
+                  ? 'bg-[#4F008C] text-white'
+                  : 'text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              Terms
             </button>
             <button
               onClick={() => onSwitchPage('support')}
@@ -136,6 +150,76 @@ export const PublicInfoPage: React.FC<PublicInfoPageProps> = ({
               <h2 className="text-base font-bold text-slate-900">5. Contact Us</h2>
               <p>
                 [Placeholder] For privacy questions or data requests, please contact:{' '}
+                <a
+                  href="mailto:support@bline.sa"
+                  className="text-[#4F008C] font-semibold underline"
+                >
+                  support@bline.sa
+                </a>
+                .
+              </p>
+            </section>
+          </article>
+        ) : page === 'terms' ? (
+          <article className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 sm:p-10 space-y-6">
+            <div className="flex items-start justify-between gap-4 flex-wrap border-b border-slate-100 pb-6">
+              <div>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 mb-3">
+                  <AlertCircle className="w-3.5 h-3.5" />
+                  Placeholder — Update with final legal text before App Store release
+                </span>
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2.5">
+                  <FileText className="w-7 h-7 text-[#4F008C]" />
+                  <span>Bline KSA — Terms &amp; Conditions</span>
+                </h1>
+                <p className="text-sm text-slate-500 mt-1">
+                  Last Updated: December 2026
+                </p>
+              </div>
+            </div>
+
+            <section className="space-y-2 text-sm text-slate-700 leading-relaxed">
+              <h2 className="text-base font-bold text-slate-900">1. Acceptance of Terms</h2>
+              <p>
+                [Placeholder] By accessing or using the Bline KSA mobile application, you agree to
+                be bound by these Terms &amp; Conditions and our Privacy Policy.
+              </p>
+            </section>
+
+            <section className="space-y-2 text-sm text-slate-700 leading-relaxed">
+              <h2 className="text-base font-bold text-slate-900">2. Directory Information &amp; Accuracy</h2>
+              <p>
+                [Placeholder] Bline provides public contact numbers, working hours, and important
+                dates for convenience. While we strive to keep directory details accurate,
+                organizations may update their contact details at any time. For emergencies, always
+                verify directly with official authorities.
+              </p>
+            </section>
+
+            <section className="space-y-2 text-sm text-slate-700 leading-relaxed">
+              <h2 className="text-base font-bold text-slate-900">3. User Accounts &amp; Acceptable Use</h2>
+              <ul className="list-disc pl-5 space-y-1">
+                <li>You are responsible for maintaining accurate details on your Digital Business Card.</li>
+                <li>You agree not to submit false, abusive, or spam misinformation reports.</li>
+                <li>
+                  You may delete your account at any time inside the app via{' '}
+                  <strong>More → Delete Account</strong>.
+                </li>
+              </ul>
+            </section>
+
+            <section className="space-y-2 text-sm text-slate-700 leading-relaxed">
+              <h2 className="text-base font-bold text-slate-900">4. Governing Law</h2>
+              <p>
+                [Placeholder] These Terms &amp; Conditions are governed by the laws and regulations
+                of the Kingdom of Saudi Arabia.
+              </p>
+            </section>
+
+            <section className="space-y-2 text-sm text-slate-700 leading-relaxed">
+              <h2 className="text-base font-bold text-slate-900">5. Contact</h2>
+              <p>
+                [Placeholder] For questions regarding these Terms, contact:{' '}
                 <a
                   href="mailto:support@bline.sa"
                   className="text-[#4F008C] font-semibold underline"
