@@ -1,5 +1,6 @@
 import React from 'react';
-import { ShieldCheck, LifeBuoy, ArrowLeft, Mail, Trash2, AlertCircle, FileText } from 'lucide-react';
+import { LifeBuoy, ArrowLeft, Mail, Trash2, AlertCircle, FileText } from 'lucide-react';
+import { PrivacyPolicyContent } from './PrivacyPolicyContent';
 
 interface PublicInfoPageProps {
   page: 'privacy' | 'terms' | 'support';
@@ -80,86 +81,7 @@ export const PublicInfoPage: React.FC<PublicInfoPageProps> = ({
       {/* Content */}
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8">
         {page === 'privacy' ? (
-          <article className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 sm:p-10 space-y-6">
-            <div className="flex items-start justify-between gap-4 flex-wrap border-b border-slate-100 pb-6">
-              <div>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 mb-3">
-                  <AlertCircle className="w-3.5 h-3.5" />
-                  Placeholder — Update with final legal text before App Store release
-                </span>
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2.5">
-                  <ShieldCheck className="w-7 h-7 text-[#00C48C]" />
-                  <span>Bline KSA — Privacy Policy</span>
-                </h1>
-                <p className="text-sm text-slate-500 mt-1">
-                  Last Updated: December 2026
-                </p>
-              </div>
-            </div>
-
-            <section className="space-y-2 text-sm text-slate-700 leading-relaxed">
-              <h2 className="text-base font-bold text-slate-900">1. Overview</h2>
-              <p>
-                [Placeholder] This Privacy Policy explains how Bline KSA collects, uses, and
-                protects personal information when you use the Bline mobile application and
-                related services, in accordance with applicable Saudi Personal Data Protection Law
-                (PDPL) requirements.
-              </p>
-            </section>
-
-            <section className="space-y-2 text-sm text-slate-700 leading-relaxed">
-              <h2 className="text-base font-bold text-slate-900">2. Information We Collect</h2>
-              <ul className="list-disc pl-5 space-y-1">
-                <li>
-                  <strong>Phone Number:</strong> Used for one-time password (OTP) authentication
-                  via Firebase Authentication.
-                </li>
-                <li>
-                  <strong>Digital Business Card &amp; Profile Details:</strong> Name, job title,
-                  company, email, WhatsApp, website, and availability status that you optionally
-                  enter and save to your account.
-                </li>
-                <li>
-                  <strong>Misinformation Reports:</strong> Details you submit when reporting
-                  inaccurate directory contact information.
-                </li>
-              </ul>
-            </section>
-
-            <section className="space-y-2 text-sm text-slate-700 leading-relaxed">
-              <h2 className="text-base font-bold text-slate-900">3. How We Use Information</h2>
-              <p>
-                [Placeholder] Your information is used solely to authenticate your account, sync
-                your digital business card and availability status across your devices, and review
-                directory accuracy reports. We do not sell your personal data to third parties.
-              </p>
-            </section>
-
-            <section className="space-y-2 text-sm text-slate-700 leading-relaxed">
-              <h2 className="text-base font-bold text-slate-900">
-                4. Data Retention &amp; Account Deletion
-              </h2>
-              <p>
-                [Placeholder] You may permanently delete your account and associated profile data at
-                any time directly inside the Bline app under{' '}
-                <strong>More → Delete Account</strong>.
-              </p>
-            </section>
-
-            <section className="space-y-2 text-sm text-slate-700 leading-relaxed">
-              <h2 className="text-base font-bold text-slate-900">5. Contact Us</h2>
-              <p>
-                [Placeholder] For privacy questions or data requests, please contact:{' '}
-                <a
-                  href="mailto:support@bline.sa"
-                  className="text-[#4F008C] font-semibold underline"
-                >
-                  support@bline.sa
-                </a>
-                .
-              </p>
-            </section>
-          </article>
+          <PrivacyPolicyContent />
         ) : page === 'terms' ? (
           <article className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 sm:p-10 space-y-6">
             <div className="flex items-start justify-between gap-4 flex-wrap border-b border-slate-100 pb-6">
