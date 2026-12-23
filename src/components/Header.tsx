@@ -1,5 +1,5 @@
 import React from 'react';
-import { Database, Download, Upload, RefreshCw, Globe, ShieldCheck } from 'lucide-react';
+import { Database, Download, Upload, RefreshCw, Globe, LogOut } from 'lucide-react';
 import { DataService } from '../services/firebase';
 
 interface HeaderProps {
@@ -7,6 +7,7 @@ interface HeaderProps {
   eventsCount: number;
   onRefresh: () => void;
   onSeed: () => void;
+  onLogout?: () => void;
   uiLang: 'en' | 'ar';
   setUiLang: (lang: 'en' | 'ar') => void;
 }
@@ -16,6 +17,7 @@ export const Header: React.FC<HeaderProps> = ({
   eventsCount,
   onRefresh,
   onSeed,
+  onLogout,
   uiLang,
   setUiLang,
 }) => {
@@ -125,6 +127,18 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="hidden sm:inline">{uiLang === 'en' ? 'Import' : 'استيراد'}</span>
               <input type="file" accept=".json" onChange={handleImport} className="hidden" />
             </label>
+
+            {/* Sign Out */}
+            {onLogout && (
+              <button
+                onClick={onLogout}
+                className="flex items-center space-x-1 rtl:space-x-reverse px-2.5 py-1.5 text-xs font-semibold rounded border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 transition cursor-pointer"
+                title={uiLang === 'en' ? 'Sign Out' : 'تسجيل الخروج'}
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{uiLang === 'en' ? 'Sign Out' : 'خروج'}</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

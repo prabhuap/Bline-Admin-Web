@@ -408,22 +408,28 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
                 <span>{isAr ? 'جميع الأرقام' : 'All Numbers'}</span>
               </div>
 
-              {/* Government Agency Pill */}
+              {/* Emergency Reporting Pill */}
               <div className="flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 text-slate-700 rounded-full text-[10px] font-semibold border border-slate-200 flex-shrink-0">
-                <Building2 className="w-3 h-3 text-slate-500" />
-                <span>{isAr ? 'الجهات الحكومية' : 'Government Agency'}</span>
+                <ShieldAlert className="w-3 h-3 text-slate-500" />
+                <span>{isAr ? 'البلاغات الطارئة' : 'Emergency Reporting'}</span>
               </div>
 
-              {/* Private Sector Pill */}
+              {/* Government Sectors Pill */}
               <div className="flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 text-slate-700 rounded-full text-[10px] font-semibold border border-slate-200 flex-shrink-0">
                 <Building2 className="w-3 h-3 text-slate-500" />
-                <span>{isAr ? 'القطاع الخاص' : 'Private Sector'}</span>
+                <span>{isAr ? 'القطاعات الحكومية' : 'Government Sectors'}</span>
               </div>
 
-              {/* Contacts Pill */}
+              {/* Commercial / Private Sectors Pill */}
+              <div className="flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 text-slate-700 rounded-full text-[10px] font-semibold border border-slate-200 flex-shrink-0">
+                <Building2 className="w-3 h-3 text-slate-500" />
+                <span>{isAr ? 'القطاع التجاري / الخاص' : 'Commercial / Private Sectors'}</span>
+              </div>
+
+              {/* Non-Profits Sector Pill */}
               <div className="flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 text-slate-700 rounded-full text-[10px] font-semibold border border-slate-200 flex-shrink-0">
                 <Contact className="w-3 h-3 text-slate-500" />
-                <span>{isAr ? 'جهات الاتصال' : 'Contacts'}</span>
+                <span>{isAr ? 'القطاع غير الربحي' : 'Non-Profits Sector'}</span>
               </div>
             </div>
 
@@ -445,13 +451,24 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
                     </div>
 
                     <div className="flex items-center gap-2 mt-0.5">
-                      <span
-                        className={`text-lg font-black tracking-tight ${
-                          c.isEmergency ? 'text-red-600' : 'text-slate-900'
-                        }`}
-                      >
-                        {c.shortNumber || c.phone}
-                      </span>
+                      {c.shortNumber || c.phone ? (
+                        <span
+                          className={`text-lg font-black tracking-tight ${
+                            c.isEmergency ? 'text-red-600' : 'text-slate-900'
+                          }`}
+                        >
+                          {c.shortNumber || c.phone}
+                        </span>
+                      ) : c.email ? (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#00A878] truncate">
+                          <Mail className="w-3.5 h-3.5 flex-shrink-0" />
+                          <span className="truncate">{c.email}</span>
+                        </span>
+                      ) : (
+                        <span className="text-[11px] text-slate-400">
+                          {isAr ? 'عرض التفاصيل' : 'View details'}
+                        </span>
+                      )}
                       {c.isEmergency && (
                         <span className="text-[8px] font-bold text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded-[4px] uppercase tracking-wider">
                           {isAr ? c.badgeTextAr || 'طوارئ' : c.badgeTextEn || 'EMERGENCY'}
@@ -533,7 +550,7 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
                     <button
                       className="w-10 h-10 rounded-2xl bg-[#2C3240] hover:bg-slate-900 text-white flex items-center justify-center transition shadow-xs flex-shrink-0 cursor-pointer"
                       title="Share Contact"
-                      onClick={() => alert(`Share contact: ${c.nameEn} (${c.shortNumber || c.phone})`)}
+                      onClick={() => alert(`Share contact: ${c.nameEn} (${c.shortNumber || c.phone || c.email || ''})`)}
                     >
                       <Share2 className="w-5 h-5" />
                     </button>

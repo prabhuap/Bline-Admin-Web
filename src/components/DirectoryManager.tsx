@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ContactItem, ContactCategory } from '../types';
-import { Search, Plus, Edit2, Trash2, Copy, Phone, ExternalLink, ShieldAlert, Flag } from 'lucide-react';
+import { Search, Plus, Edit2, Trash2, Copy, Phone, Mail, ExternalLink, ShieldAlert, Flag } from 'lucide-react';
 
 interface DirectoryManagerProps {
   contacts: ContactItem[];
@@ -33,7 +33,8 @@ export const DirectoryManager: React.FC<DirectoryManagerProps> = ({
       c.nameEn.toLowerCase().includes(q) ||
       c.nameAr.toLowerCase().includes(q) ||
       (c.shortNumber && c.shortNumber.toLowerCase().includes(q)) ||
-      c.phone.includes(q) ||
+      (c.phone && c.phone.includes(q)) ||
+      (c.email && c.email.toLowerCase().includes(q)) ||
       c.descriptionEn.toLowerCase().includes(q) ||
       c.descriptionAr.toLowerCase().includes(q);
     return matchesCat && matchesQuery;
@@ -41,10 +42,10 @@ export const DirectoryManager: React.FC<DirectoryManagerProps> = ({
 
   const categories: { id: ContactCategory; labelEn: string; labelAr: string }[] = [
     { id: 'all', labelEn: 'All Contacts', labelAr: 'جميع الجهات' },
-    { id: 'government', labelEn: 'Government Agency', labelAr: 'الجهات الحكومية' },
-    { id: 'privateSector', labelEn: 'Private Sector', labelAr: 'القطاع الخاص' },
-    { id: 'contactCenters', labelEn: 'Contacts', labelAr: 'جهات الاتصال' },
-    { id: 'emergency', labelEn: 'Emergency', labelAr: 'طوارئ' },
+    { id: 'emergency', labelEn: 'Emergency Reporting', labelAr: 'البلاغات الطارئة' },
+    { id: 'government', labelEn: 'Government Sectors', labelAr: 'القطاعات الحكومية' },
+    { id: 'privateSector', labelEn: 'Commercial / Private Sectors', labelAr: 'القطاع التجاري / الخاص' },
+    { id: 'contactCenters', labelEn: 'Non-Profits Sector', labelAr: 'القطاع غير الربحي' },
   ];
 
   return (
@@ -147,17 +148,30 @@ export const DirectoryManager: React.FC<DirectoryManagerProps> = ({
                     </td>
 
                     <td className="py-3 px-3">
-                      <div className="flex items-center gap-1 font-mono font-bold text-slate-900 text-sm">
-                        <span>{c.shortNumber || '—'}</span>
-                        {c.isEmergency && (
-                          <span title="Emergency Hotline">
-                            <ShieldAlert className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-[10px] text-slate-400 font-mono">
-                        {c.phone}
-                      </div>
+                      {c.shortNumber || c.phone ? (
+                        <>
+                          <div className="flex items-center gap-1 font-mono font-bold text-slate-900 text-sm">
+                            <span>{c.shortNumber || c.phone}</span>
+                            {c.isEmergency && (
+                              <span title="Emergency Hotline">
+                                <ShieldAlert className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />
+                              </span>
+                            )}
+                          </div>
+                          {c.shortNumber && c.phone && (
+                            <div className="text-[10px] text-slate-400 font-mono">
+                              {c.phone}
+                            </div>
+                          )}
+                        </>
+                      ) : c.email ? (
+                        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#00A878]">
+                          <Mail className="w-3.5 h-3.5 flex-shrink-0" />
+                          <span className="truncate max-w-[160px]">{c.email}</span>
+                        </div>
+                      ) : (
+                        <span className="text-slate-400">—</span>
+                      )}
                     </td>
 
                     <td className="py-3 px-3">
@@ -174,6 +188,11 @@ export const DirectoryManager: React.FC<DirectoryManagerProps> = ({
 
                     <td className="py-3 px-3">
                       <div className="flex items-center gap-1.5 text-slate-400">
+                        {c.email && (
+                          <span className="w-5 h-5 rounded bg-purple-50 text-[#4F008C] flex items-center justify-center" title={c.email}>
+                            <Mail className="w-3 h-3" />
+                          </span>
+                        )}
                         {c.whatsapp && (
                           <span className="w-5 h-5 rounded bg-emerald-50 text-emerald-600 flex items-center justify-center text-[10px] font-bold" title="WhatsApp">
                             WA

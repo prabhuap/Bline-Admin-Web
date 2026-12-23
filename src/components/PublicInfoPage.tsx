@@ -1,16 +1,14 @@
 import React from 'react';
-import { LifeBuoy, ArrowLeft, Mail, Trash2, AlertCircle, FileText } from 'lucide-react';
+import { LifeBuoy, Mail, Trash2, AlertCircle, FileText } from 'lucide-react';
 import { PrivacyPolicyContent } from './PrivacyPolicyContent';
 
 interface PublicInfoPageProps {
   page: 'privacy' | 'terms' | 'support';
-  onBackToAdmin: () => void;
   onSwitchPage: (page: 'privacy' | 'terms' | 'support') => void;
 }
 
 export const PublicInfoPage: React.FC<PublicInfoPageProps> = ({
   page,
-  onBackToAdmin,
   onSwitchPage,
 }) => {
   return (
@@ -66,13 +64,6 @@ export const PublicInfoPage: React.FC<PublicInfoPageProps> = ({
               }`}
             >
               Support
-            </button>
-            <button
-              onClick={onBackToAdmin}
-              className="ml-2 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-slate-200 transition cursor-pointer"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Admin</span>
             </button>
           </div>
         </div>

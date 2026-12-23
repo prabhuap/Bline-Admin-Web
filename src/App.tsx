@@ -11,6 +11,11 @@ import { NotificationsManager } from './components/NotificationsManager';
 import { NotificationModal } from './components/NotificationModal';
 import { LivePreview } from './components/LivePreview';
 import { PublicInfoPage } from './components/PublicInfoPage';
+import {
+  AdminLogin,
+  isAdminSessionActive,
+  setAdminSessionActive,
+} from './components/AdminLogin';
 import { DataService } from './services/firebase';
 import { ContactItem, EventItem, ContactReportItem, ReportStatus, ImportantDateItem, NotificationItem, AppUserItem } from './types';
 import { BookOpen, Calendar, Flag, CalendarDays, Bell } from 'lucide-react';
@@ -28,6 +33,7 @@ function detectPublicPage(): 'admin' | 'privacy' | 'terms' | 'support' {
 
 export const App: React.FC = () => {
   const [publicPage, setPublicPage] = useState<'admin' | 'privacy' | 'terms' | 'support'>(detectPublicPage);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(isAdminSessionActive);
   const [activeTab, setActiveTab] = useState<'directory' | 'events' | 'importantDates' | 'notifications' | 'reports'>('directory');
   const [uiLang, setUiLang] = useState<'en' | 'ar'>('en');
 
@@ -104,20 +110,28 @@ export const App: React.FC = () => {
   };
 
   useEffect(() => {
-    loadData(true);
     const onPopState = () => setPublicPage(detectPublicPage());
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  useEffect(() => {
+    if (publicPage === 'admin' && isAuthenticated) {
+      loadData(true);
+    }
+  }, [publicPage, isAuthenticated]);
+
   if (publicPage === 'privacy' || publicPage === 'terms' || publicPage === 'support') {
     return (
       <PublicInfoPage
         page={publicPage}
-        onBackToAdmin={() => navigatePublicPage('admin')}
         onSwitchPage={(p) => navigatePublicPage(p)}
       />
     );
+  }
+
+  if (!isAuthenticated) {
+    return <AdminLogin onAuthenticated={() => setIsAuthenticated(true)} />;
   }
 
   // Contact Actions — In-place line-item updates with zero full-page refresh
@@ -311,6 +325,10 @@ export const App: React.FC = () => {
         eventsCount={events.length}
         onRefresh={() => loadData(false)}
         onSeed={handleSeed}
+        onLogout={() => {
+          setAdminSessionActive(false);
+          setIsAuthenticated(false);
+        }}
         uiLang={uiLang}
         setUiLang={setUiLang}
       />

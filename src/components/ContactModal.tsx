@@ -87,7 +87,13 @@ export const ContactModal: React.FC<ContactModalProps> = ({
     const errs: Record<string, string> = {};
     if (!formData.nameEn.trim()) errs.nameEn = 'English name is required';
     if (!formData.nameAr.trim()) errs.nameAr = 'Arabic name is required';
-    if (!formData.phone.trim()) errs.phone = 'Phone number is required';
+    const hasPhone = formData.phone.trim().length > 0;
+    const hasShort = (formData.shortNumber || '').trim().length > 0;
+    const hasEmail = (formData.email || '').trim().length > 0;
+    if (!hasPhone && !hasShort && !hasEmail) {
+      errs.phone = 'Provide a phone/hotline number or an email address';
+      errs.email = 'Provide an email address or a phone/hotline number';
+    }
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -267,7 +273,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Primary Dialing Phone <span className="text-red-500">*</span>
+                  Primary Dialing Phone <span className="text-slate-400 font-normal">(or Email)</span>
                 </label>
                 <input
                   type="text"
@@ -290,10 +296,10 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                   onChange={(e) => updateField('category', e.target.value as ContactCategory)}
                   className="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-purple/20"
                 >
-                  <option value="government">Government Agency (الجهات الحكومية)</option>
-                  <option value="privateSector">Private Sector (القطاع الخاص)</option>
-                  <option value="contactCenters">Contacts (جهات الاتصال)</option>
-                  <option value="emergency">Emergency (الطوارئ)</option>
+                  <option value="emergency">Emergency Reporting (البلاغات الطارئة)</option>
+                  <option value="government">Government Sectors (القطاعات الحكومية)</option>
+                  <option value="privateSector">Commercial / Private Sectors (القطاع التجاري / الخاص)</option>
+                  <option value="contactCenters">Non-Profits Sector (القطاع غير الربحي)</option>
                 </select>
               </div>
             </div>
@@ -328,15 +334,18 @@ export const ContactModal: React.FC<ContactModalProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Official Inquiries Email
+                  Official Inquiries Email <span className="text-slate-400 font-normal">(or Phone)</span>
                 </label>
                 <input
                   type="email"
                   value={formData.email || ''}
                   onChange={(e) => updateField('email', e.target.value)}
                   placeholder="e.g. info@entity.gov.sa"
-                  className="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-purple/20"
+                  className={`w-full text-sm px-3 py-2 rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-brand-purple/20 ${
+                    errors.email ? 'border-red-400' : 'border-slate-300'
+                  }`}
                 />
+                {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
               </div>
             </div>
 
