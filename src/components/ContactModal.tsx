@@ -23,6 +23,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
     id: '',
     nameEn: '',
     nameAr: '',
+    abbreviation: '',
     shortNumber: '',
     category: 'government',
     descriptionEn: '',
@@ -53,6 +54,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
         id: `contact-${Date.now()}`,
         nameEn: '',
         nameAr: '',
+        abbreviation: '',
         shortNumber: '',
         category: 'government',
         descriptionEn: '',
@@ -257,6 +259,24 @@ export const ContactModal: React.FC<ContactModalProps> = ({
               Numbers, Categories & Channels
             </h3>
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Abbreviation <span className="text-slate-400 font-normal">(Optional)</span>
+                </label>
+                <input
+                  type="text"
+                  value={formData.abbreviation || ''}
+                  onChange={(e) => updateField('abbreviation', e.target.value)}
+                  placeholder="e.g. SAMI"
+                  className="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-purple/20"
+                />
+                <p className="text-[11px] text-slate-400 mt-1">
+                  Shown right below the full entity name in parentheses, e.g. (SAMI).
+                </p>
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -346,6 +366,34 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                   }`}
                 />
                 {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Instagram Handle <span className="text-slate-400 font-normal">(Optional)</span>
+                </label>
+                <input
+                  type="text"
+                  value={formData.instagramHandle || ''}
+                  onChange={(e) => updateField('instagramHandle', e.target.value)}
+                  placeholder="e.g. saudimoh"
+                  className="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-purple/20"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Snapchat Handle <span className="text-slate-400 font-normal">(Optional)</span>
+                </label>
+                <input
+                  type="text"
+                  value={formData.snapchatHandle || ''}
+                  onChange={(e) => updateField('snapchatHandle', e.target.value)}
+                  placeholder="e.g. saudi_moh"
+                  className="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-purple/20"
+                />
               </div>
             </div>
 

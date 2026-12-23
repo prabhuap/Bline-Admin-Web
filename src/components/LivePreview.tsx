@@ -26,7 +26,8 @@ import {
   MessageSquare,
   ShieldAlert,
   Sparkles,
-  PartyPopper,
+  HeartHandshake,
+  Flag,
 } from 'lucide-react';
 
 interface LivePreviewProps {
@@ -82,6 +83,16 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
       c.whatsapp.trim() &&
       !['null', 'n/a', 'none', '-', '—'].includes(c.whatsapp.trim().toLowerCase()) &&
       /\d/.test(c.whatsapp)
+  );
+
+  const formatAbbreviation = (abbr?: string) => {
+    if (!abbr) return '';
+    const cleaned = abbr.trim().replace(/^\(+/, '').replace(/\)+$/, '').trim();
+    return cleaned ? `(${cleaned})` : '';
+  };
+
+  const hasSocial = Boolean(
+    c.xHandle?.trim() || c.instagramHandle?.trim() || c.snapchatHandle?.trim() || hasWhatsapp
   );
 
   // Baseline contact cards matching Screenshot 1
@@ -323,60 +334,22 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
               {isAr ? 'الخدمات' : 'Services'}
             </div>
 
-            {/* Horizontal scrollable compact Service Cards */}
+            {/* Horizontal scrollable compact Service Cards (Release view: launched features only) */}
             <div className="flex items-stretch gap-2 overflow-x-auto no-scrollbar pb-2">
-              {[
-                {
-                  id: 'important-dates',
-                  title: isAr ? 'المناسبات المهمة' : 'Important Dates',
-                  icon: <Calendar className="w-4 h-4 text-[#00C48C]" />,
-                },
-                {
-                  id: 'business-invitations',
-                  title: isAr ? 'دعوات الأعمال' : 'Business Invitations',
-                  icon: (
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="w-4 h-4 text-[#00C48C]"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.9"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M9.6 4.8 C10.8 2.6, 13.2 2.6, 14.4 4.8" />
-                      <path d="M4.8 11.4 L4.8 5.2 Q4.8 4.8 5.2 4.8 L18.8 4.8 Q19.2 4.8 19.2 5.2 L19.2 11.4" />
-                      <line x1="9.2" y1="8.7" x2="12.2" y2="8.7" />
-                      <line x1="9.2" y1="11.3" x2="15.0" y2="11.3" />
-                      <polyline points="4.8,8.5 2.4,10.5 2.4,19.4 21.6,19.4 21.6,10.5 19.2,8.5" />
-                      <path d="M2.4 10.6 L10.7 15.8 Q12 16.5 13.3 15.8 L21.6 10.6" />
-                    </svg>
-                  ),
-                },
-                {
-                  id: 'greetings-card',
-                  title: isAr ? 'بطاقات التهنئة' : 'Greetings Card',
-                  icon: <PartyPopper className="w-4 h-4 text-[#00C48C]" />,
-                },
-                {
-                  id: 'company-profiles',
-                  title: isAr ? 'ملفات الشركات' : 'Company Profiles',
-                  icon: <Building2 className="w-4 h-4 text-[#00C48C]" />,
-                },
-              ].map((svc) => (
-                <div
-                  key={svc.id}
-                  className="w-[88px] h-[78px] flex-shrink-0 bg-white rounded-xl border border-slate-200/80 p-2 flex flex-col justify-between shadow-2xs"
-                >
-                  <div className="w-7 h-7 rounded-lg bg-[#E6F9F3] flex items-center justify-center">
-                    {svc.icon}
-                  </div>
-                  <div className="text-[10px] font-bold text-slate-900 leading-tight line-clamp-2">
-                    {svc.title}
-                  </div>
+              <div className="w-[96px] h-[84px] flex-shrink-0 bg-white rounded-xl border border-slate-200/80 p-2.5 flex flex-col justify-between shadow-2xs">
+                <div className="w-7 h-7 rounded-lg bg-[#E6F9F3] flex items-center justify-center">
+                  <Calendar className="w-4 h-4 text-[#00C48C]" />
                 </div>
-              ))}
+                <div className="text-[10px] font-bold text-slate-900 leading-tight line-clamp-2">
+                  {isAr ? 'المناسبات المهمة' : 'Important Dates'}
+                </div>
+              </div>
             </div>
+            <p className="text-[9px] text-slate-400 px-1 mt-1">
+              {isAr
+                ? 'الميزات القادمة مخفية في إصدار المتجر.'
+                : 'Coming-soon services are hidden in release builds.'}
+            </p>
           </div>
         ) : activeTab === 'directory' ? (
           <div className="flex-1 flex flex-col pt-3 px-3 relative overflow-hidden">
@@ -428,7 +401,7 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
 
               {/* Non-Profits Sector Pill */}
               <div className="flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 text-slate-700 rounded-full text-[10px] font-semibold border border-slate-200 flex-shrink-0">
-                <Contact className="w-3 h-3 text-slate-500" />
+                <HeartHandshake className="w-3 h-3 text-slate-500" />
                 <span>{isAr ? 'القطاع غير الربحي' : 'Non-Profits Sector'}</span>
               </div>
             </div>
@@ -449,6 +422,11 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
                     <div className="text-[12px] font-bold text-slate-900 truncate">
                       {isAr ? c.nameAr || c.nameEn : c.nameEn || c.nameAr}
                     </div>
+                    {formatAbbreviation(c.abbreviation) && (
+                      <div className="text-[10px] font-semibold text-slate-600 leading-tight truncate">
+                        {formatAbbreviation(c.abbreviation)}
+                      </div>
+                    )}
 
                     <div className="flex items-center gap-2 mt-0.5">
                       {c.shortNumber || c.phone ? (
@@ -542,9 +520,16 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
 
                   {/* Header Row: Title & Dark Squircle Share Button (matches Screenshot) */}
                   <div className="flex items-center justify-between gap-3 pb-3 flex-shrink-0">
-                    <h2 className="text-[17px] font-extrabold text-slate-900 truncate">
-                      {isAr ? c.nameAr || c.nameEn : c.nameEn || c.nameAr}
-                    </h2>
+                    <div className="min-w-0 flex-1">
+                      <h2 className="text-[17px] font-extrabold text-slate-900 truncate">
+                        {isAr ? c.nameAr || c.nameEn : c.nameEn || c.nameAr}
+                      </h2>
+                      {formatAbbreviation(c.abbreviation) && (
+                        <div className="text-xs font-semibold text-slate-600 truncate">
+                          {formatAbbreviation(c.abbreviation)}
+                        </div>
+                      )}
+                    </div>
 
                     {/* Dark Squircle Share Button */}
                     <button
@@ -661,67 +646,69 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
                     )}
                   </div>
 
-                  {/* Social Media Section with Horizontal Scrollable List (matches screenshot) */}
-                  <div className="bg-[#F6F7F9] rounded-2xl p-4 mt-3 mb-2 flex-shrink-0">
-                    <div className="text-xs font-semibold text-slate-700 mb-3">
-                      {isAr ? 'وسائل التواصل الاجتماعي:' : 'Social Media:'}
-                    </div>
-
-                    <div className="flex items-center gap-3 overflow-x-auto no-scrollbar py-1">
-                      {/* X / Twitter */}
-                      <div className="w-[88px] h-[92px] bg-white rounded-2xl shadow-xs border border-slate-100 flex flex-col items-center justify-center p-2 flex-shrink-0">
-                        <div className="w-9 h-9 bg-black text-white rounded-xl flex items-center justify-center font-bold text-sm leading-none shadow-xs">
-                          𝕏
-                        </div>
-                        <span className="text-[10px] font-bold text-slate-800 mt-2 truncate w-full text-center">
-                          {c.xHandle || '@Amer_Center'}
-                        </span>
+                  {/* Social Media Section (only rendered when entity has verified social channels) */}
+                  {hasSocial && (
+                    <div className="bg-[#F6F7F9] rounded-2xl p-4 mt-3 mb-2 flex-shrink-0">
+                      <div className="text-xs font-semibold text-slate-700 mb-3">
+                        {isAr ? 'وسائل التواصل الاجتماعي:' : 'Social Media:'}
                       </div>
 
-                      {/* Instagram */}
-                      <div className="w-[88px] h-[92px] bg-white rounded-2xl shadow-xs border border-slate-100 flex flex-col items-center justify-center p-2 flex-shrink-0">
-                        <div className="w-9 h-9 bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white rounded-xl flex items-center justify-center shadow-xs">
-                          <Camera className="w-4 h-4" />
-                        </div>
-                        <span className="text-[10px] font-bold text-slate-800 mt-2 truncate w-full text-center">
-                          {c.instagramHandle ? `@${c.instagramHandle}` : 'Official'}
-                        </span>
-                      </div>
-
-                      {/* YouTube */}
-                      <div className="w-[88px] h-[92px] bg-white rounded-2xl shadow-xs border border-slate-100 flex flex-col items-center justify-center p-2 flex-shrink-0">
-                        <div className="w-9 h-9 bg-[#FF0000] text-white rounded-xl flex items-center justify-center shadow-xs">
-                          <span className="text-xs leading-none">▶</span>
-                        </div>
-                        <span className="text-[10px] font-bold text-slate-800 mt-2 truncate w-full text-center">
-                          {c.xHandle?.replace('@', '') ? `@${c.xHandle?.replace('@', '')}` : '@Amer_Center'}
-                        </span>
-                      </div>
-
-                      {/* Snapchat */}
-                      {c.snapchatHandle && (
-                        <div className="w-[88px] h-[92px] bg-white rounded-2xl shadow-xs border border-slate-100 flex flex-col items-center justify-center p-2 flex-shrink-0">
-                          <div className="w-9 h-9 bg-[#FFFC00] text-black rounded-xl flex items-center justify-center shadow-xs">
-                            <MessageSquare className="w-4 h-4" />
+                      <div className="flex items-center gap-3 overflow-x-auto no-scrollbar py-1">
+                        {/* X / Twitter */}
+                        {c.xHandle?.trim() && (
+                          <div className="w-[88px] h-[92px] bg-white rounded-2xl shadow-xs border border-slate-100 flex flex-col items-center justify-center p-2 flex-shrink-0">
+                            <div className="w-9 h-9 bg-black text-white rounded-xl flex items-center justify-center font-bold text-sm leading-none shadow-xs">
+                              𝕏
+                            </div>
+                            <span className="text-[10px] font-bold text-slate-800 mt-2 truncate w-full text-center">
+                              {c.xHandle}
+                            </span>
                           </div>
-                          <span className="text-[10px] font-bold text-slate-800 mt-2 truncate w-full text-center">
-                            @{c.snapchatHandle}
-                          </span>
-                        </div>
-                      )}
+                        )}
 
-                      {/* WhatsApp */}
-                      {hasWhatsapp && (
-                        <div className="w-[88px] h-[92px] bg-white rounded-2xl shadow-xs border border-slate-100 flex flex-col items-center justify-center p-2 flex-shrink-0">
-                          <div className="w-9 h-9 bg-[#25D366] text-white rounded-xl flex items-center justify-center shadow-xs">
-                            <MessageCircle className="w-4 h-4" />
+                        {/* Instagram */}
+                        {c.instagramHandle?.trim() && (
+                          <div className="w-[88px] h-[92px] bg-white rounded-2xl shadow-xs border border-slate-100 flex flex-col items-center justify-center p-2 flex-shrink-0">
+                            <div className="w-9 h-9 bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white rounded-xl flex items-center justify-center shadow-xs">
+                              <Camera className="w-4 h-4" />
+                            </div>
+                            <span className="text-[10px] font-bold text-slate-800 mt-2 truncate w-full text-center">
+                              @{c.instagramHandle.replace(/^@/, '')}
+                            </span>
                           </div>
-                          <span className="text-[10px] font-bold text-slate-800 mt-2 truncate w-full text-center">
-                            {isAr ? 'واتساب' : 'WhatsApp'}
-                          </span>
-                        </div>
-                      )}
+                        )}
+
+                        {/* Snapchat */}
+                        {c.snapchatHandle?.trim() && (
+                          <div className="w-[88px] h-[92px] bg-white rounded-2xl shadow-xs border border-slate-100 flex flex-col items-center justify-center p-2 flex-shrink-0">
+                            <div className="w-9 h-9 bg-[#FFFC00] text-black rounded-xl flex items-center justify-center shadow-xs">
+                              <MessageSquare className="w-4 h-4" />
+                            </div>
+                            <span className="text-[10px] font-bold text-slate-800 mt-2 truncate w-full text-center">
+                              @{c.snapchatHandle.replace(/^@/, '')}
+                            </span>
+                          </div>
+                        )}
+
+                        {/* WhatsApp */}
+                        {hasWhatsapp && (
+                          <div className="w-[88px] h-[92px] bg-white rounded-2xl shadow-xs border border-slate-100 flex flex-col items-center justify-center p-2 flex-shrink-0">
+                            <div className="w-9 h-9 bg-[#25D366] text-white rounded-xl flex items-center justify-center shadow-xs">
+                              <MessageCircle className="w-4 h-4" />
+                            </div>
+                            <span className="text-[10px] font-bold text-slate-800 mt-2 truncate w-full text-center">
+                              {isAr ? 'واتساب' : 'WhatsApp'}
+                            </span>
+                          </div>
+                        )}
+                      </div>
                     </div>
+                  )}
+
+                  {/* Report Misinformation Button Preview */}
+                  <div className="mt-3 w-full py-2 px-3 rounded-xl border border-red-200 bg-red-50/60 text-red-600 text-[11px] font-semibold flex items-center justify-center gap-1.5 flex-shrink-0">
+                    <Flag className="w-3.5 h-3.5" />
+                    <span>{isAr ? 'الإبلاغ عن معلومات غير صحيحة' : 'Report Incorrect Info'}</span>
                   </div>
                 </div>
               </div>

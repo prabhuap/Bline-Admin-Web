@@ -13,6 +13,23 @@ interface DirectoryManagerProps {
   uiLang: 'en' | 'ar';
 }
 
+const ARABIC_DIGIT_MAP: Record<string, string> = {
+  '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4',
+  '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9',
+  '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4',
+  '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9',
+};
+
+function toEnglishDigits(text: string): string {
+  return text.replace(/[٠-٩۰-۹]/g, (ch) => ARABIC_DIGIT_MAP[ch] ?? ch);
+}
+
+function formatAbbreviation(abbr?: string): string {
+  if (!abbr) return '';
+  const cleaned = abbr.trim().replace(/^\(+/, '').replace(/\)+$/, '').trim();
+  return cleaned ? `(${cleaned})` : '';
+}
+
 export const DirectoryManager: React.FC<DirectoryManagerProps> = ({
   contacts,
   selectedContactId,
@@ -28,13 +45,23 @@ export const DirectoryManager: React.FC<DirectoryManagerProps> = ({
 
   const filtered = contacts.filter((c) => {
     const matchesCat = selectedCategory === 'all' || c.category === selectedCategory;
-    const q = search.toLowerCase();
+    const q = toEnglishDigits(search).toLowerCase().trim();
+    const qDigits = q.replace(/\D/g, '');
+    const phoneDigits = (c.phone || '').replace(/\D/g, '');
+    const shortDigits = (c.shortNumber || '').replace(/\D/g, '');
+    const waDigits = (c.whatsapp || '').replace(/\D/g, '');
     const matchesQuery =
+      !q ||
       c.nameEn.toLowerCase().includes(q) ||
       c.nameAr.toLowerCase().includes(q) ||
+      (c.abbreviation && c.abbreviation.toLowerCase().includes(q)) ||
       (c.shortNumber && c.shortNumber.toLowerCase().includes(q)) ||
-      (c.phone && c.phone.includes(q)) ||
+      (c.phone && c.phone.toLowerCase().includes(q)) ||
       (c.email && c.email.toLowerCase().includes(q)) ||
+      (qDigits.length > 0 &&
+        (shortDigits.includes(qDigits) ||
+          phoneDigits.includes(qDigits) ||
+          waDigits.includes(qDigits))) ||
       c.descriptionEn.toLowerCase().includes(q) ||
       c.descriptionAr.toLowerCase().includes(q);
     return matchesCat && matchesQuery;
@@ -58,7 +85,7 @@ export const DirectoryManager: React.FC<DirectoryManagerProps> = ({
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => setSearch(toEnglishDigits(e.target.value))}
             placeholder={
               uiLang === 'en'
                 ? 'Search by entity name, number, or keyword...'
@@ -139,6 +166,11 @@ export const DirectoryManager: React.FC<DirectoryManagerProps> = ({
                           </span>
                         )}
                       </div>
+                      {formatAbbreviation(c.abbreviation) && (
+                        <div className="text-[11px] font-semibold text-slate-600 leading-tight mt-0.5">
+                          {formatAbbreviation(c.abbreviation)}
+                        </div>
+                      )}
                       <div className="text-[11px] text-slate-500 font-cairo">
                         {c.nameAr}
                       </div>
