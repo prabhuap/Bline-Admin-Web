@@ -24,6 +24,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
     nameEn: '',
     nameAr: '',
     abbreviation: '',
+    abbreviationAr: '',
     shortNumber: '',
     category: 'government',
     descriptionEn: '',
@@ -55,6 +56,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
         nameEn: '',
         nameAr: '',
         abbreviation: '',
+        abbreviationAr: '',
         shortNumber: '',
         category: 'government',
         descriptionEn: '',
@@ -262,7 +264,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Abbreviation <span className="text-slate-400 font-normal">(Optional)</span>
+                  Abbreviation (English) <span className="text-slate-400 font-normal">(Optional)</span>
                 </label>
                 <input
                   type="text"
@@ -272,7 +274,24 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                   className="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-purple/20"
                 />
                 <p className="text-[11px] text-slate-400 mt-1">
-                  Shown right below the full entity name in parentheses, e.g. (SAMI).
+                  Shown below the English entity name in parentheses, e.g. (SAMI).
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Abbreviation (Arabic) <span className="text-slate-400 font-normal">(Optional)</span>
+                </label>
+                <input
+                  type="text"
+                  dir="rtl"
+                  value={formData.abbreviationAr || ''}
+                  onChange={(e) => updateField('abbreviationAr', e.target.value)}
+                  placeholder="مثال: سامي"
+                  className="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 bg-white font-cairo focus:outline-none focus:ring-2 focus:ring-brand-purple/20"
+                />
+                <p className="text-[11px] text-slate-400 mt-1">
+                  Shown below the Arabic entity name in parentheses, e.g. (سامي).
                 </p>
               </div>
             </div>

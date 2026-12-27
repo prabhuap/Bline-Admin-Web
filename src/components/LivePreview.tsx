@@ -91,6 +91,10 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
     return cleaned ? `(${cleaned})` : '';
   };
 
+  const localizedAbbreviation = formatAbbreviation(
+    isAr ? c.abbreviationAr || c.abbreviation : c.abbreviation || c.abbreviationAr
+  );
+
   const hasSocial = Boolean(
     c.xHandle?.trim() || c.instagramHandle?.trim() || c.snapchatHandle?.trim() || hasWhatsapp
   );
@@ -422,9 +426,9 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
                     <div className="text-[12px] font-bold text-slate-900 truncate">
                       {isAr ? c.nameAr || c.nameEn : c.nameEn || c.nameAr}
                     </div>
-                    {formatAbbreviation(c.abbreviation) && (
-                      <div className="text-[10px] font-semibold text-slate-600 leading-tight truncate">
-                        {formatAbbreviation(c.abbreviation)}
+                    {localizedAbbreviation && (
+                      <div className={`text-[10px] font-semibold text-slate-600 leading-tight truncate ${isAr ? 'font-cairo' : ''}`}>
+                        {localizedAbbreviation}
                       </div>
                     )}
 
@@ -524,9 +528,9 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
                       <h2 className="text-[17px] font-extrabold text-slate-900 truncate">
                         {isAr ? c.nameAr || c.nameEn : c.nameEn || c.nameAr}
                       </h2>
-                      {formatAbbreviation(c.abbreviation) && (
-                        <div className="text-xs font-semibold text-slate-600 truncate">
-                          {formatAbbreviation(c.abbreviation)}
+                      {localizedAbbreviation && (
+                        <div className={`text-xs font-semibold text-slate-600 truncate ${isAr ? 'font-cairo' : ''}`}>
+                          {localizedAbbreviation}
                         </div>
                       )}
                     </div>
@@ -535,7 +539,11 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
                     <button
                       className="w-10 h-10 rounded-2xl bg-[#2C3240] hover:bg-slate-900 text-white flex items-center justify-center transition shadow-xs flex-shrink-0 cursor-pointer"
                       title="Share Contact"
-                      onClick={() => alert(`Share contact: ${c.nameEn} (${c.shortNumber || c.phone || c.email || ''})`)}
+                      onClick={() => {
+                        const displayName = isAr ? c.nameAr || c.nameEn : c.nameEn || c.nameAr;
+                        const label = localizedAbbreviation ? `${displayName} ${localizedAbbreviation}` : displayName;
+                        alert(`Share contact: ${label} (${c.shortNumber || c.phone || c.email || ''})`);
+                      }}
                     >
                       <Share2 className="w-5 h-5" />
                     </button>

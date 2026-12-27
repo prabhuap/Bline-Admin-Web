@@ -55,6 +55,7 @@ export const DirectoryManager: React.FC<DirectoryManagerProps> = ({
       c.nameEn.toLowerCase().includes(q) ||
       c.nameAr.toLowerCase().includes(q) ||
       (c.abbreviation && c.abbreviation.toLowerCase().includes(q)) ||
+      (c.abbreviationAr && c.abbreviationAr.toLowerCase().includes(q)) ||
       (c.shortNumber && c.shortNumber.toLowerCase().includes(q)) ||
       (c.phone && c.phone.toLowerCase().includes(q)) ||
       (c.email && c.email.toLowerCase().includes(q)) ||
@@ -174,6 +175,11 @@ export const DirectoryManager: React.FC<DirectoryManagerProps> = ({
                       <div className="text-[11px] text-slate-500 font-cairo">
                         {c.nameAr}
                       </div>
+                      {formatAbbreviation(c.abbreviationAr) && (
+                        <div className="text-[10.5px] font-semibold text-slate-600 font-cairo leading-tight">
+                          {formatAbbreviation(c.abbreviationAr)}
+                        </div>
+                      )}
                       <div className="text-[10px] text-slate-400 line-clamp-1 mt-0.5">
                         {c.descriptionEn}
                       </div>
