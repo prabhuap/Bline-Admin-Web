@@ -32,6 +32,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
     badgeTextEn: '',
     badgeTextAr: '',
     phone: '',
+    internationalPhone: '',
     whatsapp: '',
     xHandle: '',
     instagramHandle: '',
@@ -64,6 +65,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
         badgeTextEn: 'INFO',
         badgeTextAr: 'معلومات',
         phone: '',
+        internationalPhone: '',
         whatsapp: '',
         xHandle: '',
         instagramHandle: '',
@@ -92,10 +94,11 @@ export const ContactModal: React.FC<ContactModalProps> = ({
     if (!formData.nameEn.trim()) errs.nameEn = 'English name is required';
     if (!formData.nameAr.trim()) errs.nameAr = 'Arabic name is required';
     const hasPhone = formData.phone.trim().length > 0;
+    const hasIntl = (formData.internationalPhone || '').trim().length > 0;
     const hasShort = (formData.shortNumber || '').trim().length > 0;
     const hasEmail = (formData.email || '').trim().length > 0;
-    if (!hasPhone && !hasShort && !hasEmail) {
-      errs.phone = 'Provide a phone/hotline number or an email address';
+    if (!hasPhone && !hasIntl && !hasShort && !hasEmail) {
+      errs.phone = 'Provide a local/international phone, hotline number, or email address';
       errs.email = 'Provide an email address or a phone/hotline number';
     }
     setErrors(errs);
@@ -296,7 +299,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Short Hotline Number <span className="text-slate-400 font-normal">(Optional)</span>
@@ -308,22 +311,6 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                   placeholder="e.g. 937, 911, 1900"
                   className="w-full text-sm px-3 py-2 rounded-lg border font-mono font-bold bg-white focus:outline-none focus:ring-2 focus:ring-brand-purple/20 border-slate-300"
                 />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Primary Dialing Phone <span className="text-slate-400 font-normal">(or Email)</span>
-                </label>
-                <input
-                  type="text"
-                  value={formData.phone}
-                  onChange={(e) => updateField('phone', e.target.value)}
-                  placeholder="e.g. 937 or +966112944444"
-                  className={`w-full text-sm px-3 py-2 rounded-lg border font-mono bg-white focus:outline-none focus:ring-2 focus:ring-brand-purple/20 ${
-                    errors.phone ? 'border-red-400' : 'border-slate-300'
-                  }`}
-                />
-                {errors.phone && <p className="text-xs text-red-500 mt-1">{errors.phone}</p>}
               </div>
 
               <div>
@@ -340,6 +327,37 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                   <option value="privateSector">Commercial / Private Sectors (القطاع التجاري / الخاص)</option>
                   <option value="contactCenters">Non-Profits Sector (القطاع غير الربحي)</option>
                 </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Local / Direct Phone <span className="text-slate-400 font-normal">(or Email)</span>
+                </label>
+                <input
+                  type="text"
+                  value={formData.phone}
+                  onChange={(e) => updateField('phone', e.target.value)}
+                  placeholder="e.g. 920001234 or 0112944444"
+                  className={`w-full text-sm px-3 py-2 rounded-lg border font-mono bg-white focus:outline-none focus:ring-2 focus:ring-brand-purple/20 ${
+                    errors.phone ? 'border-red-400' : 'border-slate-300'
+                  }`}
+                />
+                {errors.phone && <p className="text-xs text-red-500 mt-1">{errors.phone}</p>}
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  International Contact Number <span className="text-slate-400 font-normal">(Optional)</span>
+                </label>
+                <input
+                  type="text"
+                  value={formData.internationalPhone || ''}
+                  onChange={(e) => updateField('internationalPhone', e.target.value)}
+                  placeholder="e.g. +966 11 294 4444"
+                  className="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 font-mono bg-white focus:outline-none focus:ring-2 focus:ring-brand-purple/20"
+                />
               </div>
             </div>
 

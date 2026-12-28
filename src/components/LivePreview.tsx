@@ -433,13 +433,13 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
                     )}
 
                     <div className="flex items-center gap-2 mt-0.5">
-                      {c.shortNumber || c.phone ? (
+                      {c.shortNumber || c.phone || c.internationalPhone ? (
                         <span
                           className={`text-lg font-black tracking-tight ${
                             c.isEmergency ? 'text-red-600' : 'text-slate-900'
                           }`}
                         >
-                          {c.shortNumber || c.phone}
+                          {c.shortNumber || c.phone || c.internationalPhone}
                         </span>
                       ) : c.email ? (
                         <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#00A878] truncate">
@@ -542,7 +542,7 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
                       onClick={() => {
                         const displayName = isAr ? c.nameAr || c.nameEn : c.nameEn || c.nameAr;
                         const label = localizedAbbreviation ? `${displayName} ${localizedAbbreviation}` : displayName;
-                        alert(`Share contact: ${label} (${c.shortNumber || c.phone || c.email || ''})`);
+                        alert(`Share contact: ${label} (${c.shortNumber || c.phone || c.internationalPhone || c.email || ''})`);
                       }}
                     >
                       <Share2 className="w-5 h-5" />
@@ -635,15 +635,39 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
                       <Clock className="w-4 h-4 text-slate-400" />
                     </div>
 
-                    {/* 6. Direct / International Phone (if phone is different from shortNumber) */}
+                    {/* 6. Local / Direct Phone (if phone is different from shortNumber) */}
                     {c.phone && c.phone !== c.shortNumber && (
                       <div className="bg-[#F6F7F9] rounded-2xl px-4 py-2.5 flex items-center justify-between">
                         <div>
                           <div className="text-[10px] text-slate-500 font-medium">
-                            {isAr ? 'رقم الاتصال المباشر / الدولي:' : 'Direct / International Phone:'}
+                            {c.internationalPhone?.trim()
+                              ? isAr
+                                ? 'رقم الاتصال المحلي / المباشر:'
+                                : 'Local / Direct Phone:'
+                              : isAr
+                              ? 'رقم الاتصال المباشر / الدولي:'
+                              : 'Direct / International Phone:'}
                           </div>
                           <div className="text-sm font-bold text-slate-900 mt-0.5">
                             {c.phone}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 text-slate-400">
+                          <Phone className="w-4 h-4" />
+                          <Copy className="w-3.5 h-3.5" />
+                        </div>
+                      </div>
+                    )}
+
+                    {/* 7. International Contact Number */}
+                    {c.internationalPhone?.trim() && (
+                      <div className="bg-[#F6F7F9] rounded-2xl px-4 py-2.5 flex items-center justify-between">
+                        <div>
+                          <div className="text-[10px] text-slate-500 font-medium">
+                            {isAr ? 'رقم الاتصال الدولي:' : 'International Contact Number:'}
+                          </div>
+                          <div className="text-sm font-bold text-slate-900 mt-0.5" dir="ltr">
+                            {c.internationalPhone}
                           </div>
                         </div>
                         <div className="flex items-center gap-2 text-slate-400">

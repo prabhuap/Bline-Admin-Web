@@ -173,7 +173,7 @@ export const ReportsManager: React.FC<ReportsManagerProps> = ({
                   <div className="flex items-center gap-1.5">
                     <Phone className="w-3.5 h-3.5 text-slate-400" />
                     <span className="font-mono">
-                      {report.contactData.shortNumber || report.contactData.phone || '—'}
+                      {report.contactData.shortNumber || report.contactData.phone || report.contactData.internationalPhone || '—'}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5">

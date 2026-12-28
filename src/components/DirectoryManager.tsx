@@ -48,6 +48,7 @@ export const DirectoryManager: React.FC<DirectoryManagerProps> = ({
     const q = toEnglishDigits(search).toLowerCase().trim();
     const qDigits = q.replace(/\D/g, '');
     const phoneDigits = (c.phone || '').replace(/\D/g, '');
+    const intlDigits = (c.internationalPhone || '').replace(/\D/g, '');
     const shortDigits = (c.shortNumber || '').replace(/\D/g, '');
     const waDigits = (c.whatsapp || '').replace(/\D/g, '');
     const matchesQuery =
@@ -58,10 +59,12 @@ export const DirectoryManager: React.FC<DirectoryManagerProps> = ({
       (c.abbreviationAr && c.abbreviationAr.toLowerCase().includes(q)) ||
       (c.shortNumber && c.shortNumber.toLowerCase().includes(q)) ||
       (c.phone && c.phone.toLowerCase().includes(q)) ||
+      (c.internationalPhone && c.internationalPhone.toLowerCase().includes(q)) ||
       (c.email && c.email.toLowerCase().includes(q)) ||
       (qDigits.length > 0 &&
         (shortDigits.includes(qDigits) ||
           phoneDigits.includes(qDigits) ||
+          intlDigits.includes(qDigits) ||
           waDigits.includes(qDigits))) ||
       c.descriptionEn.toLowerCase().includes(q) ||
       c.descriptionAr.toLowerCase().includes(q);
@@ -186,10 +189,10 @@ export const DirectoryManager: React.FC<DirectoryManagerProps> = ({
                     </td>
 
                     <td className="py-3 px-3">
-                      {c.shortNumber || c.phone ? (
+                      {c.shortNumber || c.phone || c.internationalPhone ? (
                         <>
                           <div className="flex items-center gap-1 font-mono font-bold text-slate-900 text-sm">
-                            <span>{c.shortNumber || c.phone}</span>
+                            <span>{c.shortNumber || c.phone || c.internationalPhone}</span>
                             {c.isEmergency && (
                               <span title="Emergency Hotline">
                                 <ShieldAlert className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />
@@ -201,6 +204,12 @@ export const DirectoryManager: React.FC<DirectoryManagerProps> = ({
                               {c.phone}
                             </div>
                           )}
+                          {c.internationalPhone &&
+                            c.internationalPhone !== (c.shortNumber || c.phone) && (
+                              <div className="text-[10px] text-slate-500 font-mono">
+                                Intl: {c.internationalPhone}
+                              </div>
+                            )}
                         </>
                       ) : c.email ? (
                         <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#00A878]">

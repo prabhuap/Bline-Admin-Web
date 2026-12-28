@@ -13,6 +13,7 @@ export interface ContactItem {
   badgeTextEn: string;
   badgeTextAr: string;
   phone: string;
+  internationalPhone?: string;
   whatsapp?: string;
   xHandle?: string;
   instagramHandle?: string;
