@@ -96,7 +96,7 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
   );
 
   const hasSocial = Boolean(
-    c.xHandle?.trim() || c.instagramHandle?.trim() || c.snapchatHandle?.trim() || hasWhatsapp
+    c.xHandle?.trim() || c.instagramHandle?.trim() || c.snapchatHandle?.trim()
   );
 
   // Baseline contact cards matching Screenshot 1
@@ -722,17 +722,6 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
                           </div>
                         )}
 
-                        {/* WhatsApp */}
-                        {hasWhatsapp && (
-                          <div className="w-[88px] h-[92px] bg-white rounded-2xl shadow-xs border border-slate-100 flex flex-col items-center justify-center p-2 flex-shrink-0">
-                            <div className="w-9 h-9 bg-[#25D366] text-white rounded-xl flex items-center justify-center shadow-xs">
-                              <MessageCircle className="w-4 h-4" />
-                            </div>
-                            <span className="text-[10px] font-bold text-slate-800 mt-2 truncate w-full text-center">
-                              {isAr ? 'واتساب' : 'WhatsApp'}
-                            </span>
-                          </div>
-                        )}
                       </div>
                     </div>
                   )}
