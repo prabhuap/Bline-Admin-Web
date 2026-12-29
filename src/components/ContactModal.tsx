@@ -115,12 +115,12 @@ export const ContactModal: React.FC<ContactModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overscroll-contain">
+      <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl max-w-4xl w-full max-h-[94dvh] sm:max-h-[90dvh] flex flex-col overflow-hidden border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50">
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 border-b border-slate-200 bg-slate-50 shrink-0">
+          <div className="min-w-0">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900">
               {initialData ? 'Edit Directory Contact' : 'Add New Directory Contact'}
             </h2>
             <p className="text-xs text-slate-500">
@@ -128,15 +128,18 @@ export const ContactModal: React.FC<ContactModalProps> = ({
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-200 transition"
+            aria-label="Close modal"
+            className="text-slate-400 hover:text-slate-600 p-2 rounded-lg hover:bg-slate-200 transition shrink-0 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
+        <form onSubmit={handleSubmit} className="flex-1 min-h-0 flex flex-col overflow-hidden">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 sm:space-y-6 overscroll-contain">
           {activeReport && (
             <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5">
               <div className="flex items-center gap-2 text-xs font-bold text-amber-900">
@@ -156,7 +159,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
             </div>
           )}
           {/* Dual-Pane Bilingual Section */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-50/60 p-5 rounded-xl border border-slate-200">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 bg-slate-50/60 p-3.5 sm:p-5 rounded-xl border border-slate-200">
             {/* English Column (LTR) */}
             <div className="space-y-4" dir="ltr">
               <div className="flex items-center gap-1.5 pb-2 border-b border-slate-200">
@@ -434,7 +437,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Official Website URL
@@ -491,18 +494,20 @@ export const ContactModal: React.FC<ContactModalProps> = ({
             </div>
           </div>
 
-          {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+          </div>
+
+          {/* Sticky Footer Actions */}
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 sm:gap-3 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-6 sm:py-4 border-t border-slate-200 bg-slate-50 shrink-0">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm font-semibold rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 transition"
+              className="w-full sm:w-auto px-4 py-2.5 sm:py-2 text-sm font-semibold rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-sm font-semibold rounded-lg bg-[#00C48C] hover:bg-[#00b07d] text-white flex items-center gap-1.5 shadow-sm transition"
+              className="w-full sm:w-auto px-5 py-2.5 sm:py-2 text-sm font-semibold rounded-lg bg-[#00C48C] hover:bg-[#00b07d] text-white flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer"
             >
               <Check className="w-4 h-4" />
               <span>Save to Directory</span>

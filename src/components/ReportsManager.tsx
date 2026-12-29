@@ -62,10 +62,10 @@ export const ReportsManager: React.FC<ReportsManagerProps> = ({
   return (
     <div className="space-y-4">
       {/* Header & Filter Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
-        <div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-xs">
+        <div className="min-w-0">
           <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <Flag className="w-4 h-4 text-amber-600" />
+            <Flag className="w-4 h-4 text-amber-600 shrink-0" />
             <span>
               {isAr ? 'بلاغات تصحيح بيانات جهات الاتصال' : 'Contact Misinformation Reports'}
             </span>
@@ -77,12 +77,12 @@ export const ReportsManager: React.FC<ReportsManagerProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 flex-wrap">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 -mx-1 px-1 sm:mx-0 sm:px-0 sm:flex-wrap">
           {(['all', 'pending', 'resolved', 'dismissed'] as const).map((tab) => (
             <button
               key={tab}
               onClick={() => setFilter(tab)}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+              className={`px-3 py-1.5 min-h-[34px] sm:min-h-0 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${
                 filter === tab
                   ? 'bg-slate-900 text-white'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -122,14 +122,14 @@ export const ReportsManager: React.FC<ReportsManagerProps> = ({
               className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs hover:border-brand-purple/50 transition cursor-pointer space-y-3"
             >
               <div className="flex items-start justify-between gap-3">
-                <div>
+                <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="text-sm font-bold text-slate-900">
                       {isAr ? report.contactNameAr || report.contactNameEn : report.contactNameEn}
                     </h3>
                     {statusBadge(report.status)}
                   </div>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 mt-0.5 break-all">
                     {isAr ? 'معرف الجهة:' : 'Contact ID:'}{' '}
                     <span className="font-mono">{report.contactId}</span>
                     {report.createdAt && (
@@ -211,7 +211,7 @@ export const ReportsManager: React.FC<ReportsManagerProps> = ({
                 <div className="flex items-center gap-2 flex-wrap">
                   <button
                     onClick={() => onReviewAndFix(report)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-purple hover:bg-purple-800 text-white text-xs font-semibold transition cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-brand-purple hover:bg-purple-800 text-white text-xs font-semibold transition cursor-pointer"
                   >
                     <Wrench className="w-3.5 h-3.5" />
                     <span>{isAr ? 'مراجعة وتصحيح' : 'Review & Fix'}</span>
@@ -220,7 +220,7 @@ export const ReportsManager: React.FC<ReportsManagerProps> = ({
                   {report.status !== 'resolved' && (
                     <button
                       onClick={() => onUpdateStatus(report, 'resolved')}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#00C48C] hover:bg-[#00b07d] text-white text-xs font-semibold transition cursor-pointer"
+                      className="inline-flex items-center justify-center gap-1 px-3 py-2 sm:py-1.5 rounded-lg bg-[#00C48C] hover:bg-[#00b07d] text-white text-xs font-semibold transition cursor-pointer"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>{isAr ? 'تم الحل' : 'Mark Resolved'}</span>
@@ -230,7 +230,7 @@ export const ReportsManager: React.FC<ReportsManagerProps> = ({
                   {report.status === 'pending' && (
                     <button
                       onClick={() => onUpdateStatus(report, 'dismissed')}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition cursor-pointer"
+                      className="inline-flex items-center justify-center gap-1 px-3 py-2 sm:py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition cursor-pointer"
                     >
                       <XCircle className="w-3.5 h-3.5" />
                       <span>{isAr ? 'رفض' : 'Dismiss'}</span>

@@ -92,8 +92,8 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onAuthenticated }) => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-purple-50/50 flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-xl p-8 space-y-6">
+    <div className="min-h-[100dvh] bg-gradient-to-br from-slate-50 via-white to-purple-50/50 flex items-center justify-center p-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))] pt-[max(1rem,env(safe-area-inset-top,0px))]">
+      <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-xl p-5 sm:p-8 space-y-5 sm:space-y-6">
         <div className="text-center space-y-2">
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#4F008C] to-[#7311D4] text-white flex items-center justify-center mx-auto shadow-md">
             <ShieldCheck className="w-6 h-6" />
@@ -180,13 +180,13 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onAuthenticated }) => {
           <button
             type="submit"
             disabled={submitting || !isConfigured}
-            className="w-full py-2.5 rounded-xl bg-[#4F008C] hover:bg-[#3f0070] disabled:opacity-50 text-white text-sm font-bold shadow-xs transition cursor-pointer"
+            className="w-full min-h-[44px] py-2.5 rounded-xl bg-[#4F008C] hover:bg-[#3f0070] disabled:opacity-50 text-white text-sm font-bold shadow-xs transition cursor-pointer"
           >
             {submitting ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
 
-        <div className="pt-2 border-t border-slate-100 flex items-center justify-center gap-4 text-[11px] text-slate-500">
+        <div className="pt-3 border-t border-slate-100 flex items-center justify-center flex-wrap gap-x-4 gap-y-2 text-[11px] text-slate-500">
           <a href="?page=privacy" className="hover:text-[#4F008C] underline">
             Privacy Policy
           </a>

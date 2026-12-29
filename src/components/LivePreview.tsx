@@ -242,9 +242,9 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
   ];
 
   return (
-    <div className="bg-slate-900 p-5 rounded-3xl shadow-2xl flex flex-col items-center max-w-[360px] mx-auto select-none">
+    <div className="bg-slate-900 p-3 sm:p-5 rounded-3xl shadow-2xl flex flex-col items-center w-full max-w-[360px] mx-auto select-none">
       {/* Top Controls Bar */}
-      <div className="w-full flex items-center justify-between text-slate-400 text-xs mb-3 px-1">
+      <div className="w-full flex flex-wrap items-center justify-between gap-2 text-slate-400 text-xs mb-3 px-1">
         <span className="font-bold tracking-wider text-slate-300 text-[11px] flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           LIVE PREVIEW
@@ -300,7 +300,7 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
 
       {/* Mobile Device Frame */}
       <div
-        className="w-[324px] bg-[#f8f9fa] rounded-[36px] shadow-2xl border-4 border-slate-700 relative overflow-hidden flex flex-col min-h-[640px] text-slate-900"
+        className="w-full max-w-[324px] bg-[#f8f9fa] rounded-[36px] shadow-2xl border-4 border-slate-700 relative overflow-hidden flex flex-col min-h-[600px] sm:min-h-[640px] text-slate-900"
         dir={isAr ? 'rtl' : 'ltr'}
       >
         {/* Top Status Bar (Matches Screenshot: 9:11, icons) */}

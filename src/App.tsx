@@ -18,7 +18,7 @@ import {
 } from './components/AdminLogin';
 import { DataService } from './services/firebase';
 import { ContactItem, EventItem, ContactReportItem, ReportStatus, ImportantDateItem, NotificationItem, AppUserItem } from './types';
-import { BookOpen, Calendar, Flag, CalendarDays, Bell } from 'lucide-react';
+import { BookOpen, Calendar, Flag, CalendarDays, Bell, Smartphone, X } from 'lucide-react';
 
 function detectPublicPage(): 'admin' | 'privacy' | 'terms' | 'support' {
   if (typeof window === 'undefined') return 'admin';
@@ -63,6 +63,7 @@ export const App: React.FC = () => {
   // Previews
   const [previewContact, setPreviewContact] = useState<Partial<ContactItem> | null>(null);
   const [previewEvent, setPreviewEvent] = useState<Partial<EventItem> | null>(null);
+  const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
 
   const loadData = async (showLoadingScreen = false) => {
     if (showLoadingScreen) setInitialLoading(true);
@@ -334,73 +335,81 @@ export const App: React.FC = () => {
       />
 
       {/* Main Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {/* Navigation Tabs (Directory, Events, and Reported Issues) */}
-        <div className="flex items-center space-x-2 rtl:space-x-reverse border-b border-slate-200 mb-6 pb-2 overflow-x-auto">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 min-w-0">
+        {/* Navigation Tabs (Directory, Events, Important Dates, Notifications, Reported Issues) */}
+        <nav
+          aria-label="Admin sections"
+          className="flex items-center gap-2 border-b border-slate-200 mb-4 sm:mb-6 pb-2.5 overflow-x-auto no-scrollbar -mx-3 px-3 sm:mx-0 sm:px-0"
+        >
           <button
             onClick={() => setActiveTab('directory')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition cursor-pointer whitespace-nowrap ${
+            aria-current={activeTab === 'directory' ? 'page' : undefined}
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 min-h-[40px] py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'directory'
                 ? 'bg-brand-purple text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100'
+                : 'text-slate-600 hover:bg-slate-100 bg-white border border-slate-200/70 sm:border-transparent sm:bg-transparent'
             }`}
           >
-            <BookOpen className="w-4 h-4" />
-            <span>{uiLang === 'en' ? 'Directory Contacts' : 'دليل جهات الاتصال'}</span>
-            <span className="text-xs bg-white/20 px-1.5 py-0.5 rounded-full">{contacts.length}</span>
+            <BookOpen className="w-4 h-4 shrink-0" />
+            <span>{uiLang === 'en' ? 'Directory' : 'الدليل'}</span>
+            <span className="text-[11px] bg-white/20 px-1.5 py-0.5 rounded-full">{contacts.length}</span>
           </button>
 
           <button
             onClick={() => setActiveTab('events')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition cursor-pointer whitespace-nowrap ${
+            aria-current={activeTab === 'events' ? 'page' : undefined}
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 min-h-[40px] py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'events'
                 ? 'bg-brand-purple text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100'
+                : 'text-slate-600 hover:bg-slate-100 bg-white border border-slate-200/70 sm:border-transparent sm:bg-transparent'
             }`}
           >
-            <Calendar className="w-4 h-4" />
-            <span>{uiLang === 'en' ? 'Explore Events' : 'فعاليات استكشف'}</span>
-            <span className="text-xs bg-white/20 px-1.5 py-0.5 rounded-full">{events.length}</span>
+            <Calendar className="w-4 h-4 shrink-0" />
+            <span>{uiLang === 'en' ? 'Events' : 'الفعاليات'}</span>
+            <span className="text-[11px] bg-white/20 px-1.5 py-0.5 rounded-full">{events.length}</span>
           </button>
 
           <button
             onClick={() => setActiveTab('importantDates')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition cursor-pointer whitespace-nowrap ${
+            aria-current={activeTab === 'importantDates' ? 'page' : undefined}
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 min-h-[40px] py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'importantDates'
                 ? 'bg-brand-purple text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100'
+                : 'text-slate-600 hover:bg-slate-100 bg-white border border-slate-200/70 sm:border-transparent sm:bg-transparent'
             }`}
           >
-            <CalendarDays className="w-4 h-4" />
+            <CalendarDays className="w-4 h-4 shrink-0" />
             <span>{uiLang === 'en' ? 'Important Dates' : 'المناسبات المهمة'}</span>
-            <span className="text-xs bg-white/20 px-1.5 py-0.5 rounded-full">{importantDates.length}</span>
+            <span className="text-[11px] bg-white/20 px-1.5 py-0.5 rounded-full">{importantDates.length}</span>
           </button>
 
           <button
             onClick={() => setActiveTab('notifications')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition cursor-pointer whitespace-nowrap ${
+            aria-current={activeTab === 'notifications' ? 'page' : undefined}
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 min-h-[40px] py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'notifications'
                 ? 'bg-brand-purple text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100'
+                : 'text-slate-600 hover:bg-slate-100 bg-white border border-slate-200/70 sm:border-transparent sm:bg-transparent'
             }`}
           >
-            <Bell className="w-4 h-4" />
+            <Bell className="w-4 h-4 shrink-0" />
             <span>{uiLang === 'en' ? 'Notifications' : 'الإشعارات'}</span>
-            <span className="text-xs bg-white/20 px-1.5 py-0.5 rounded-full">{notifications.length}</span>
+            <span className="text-[11px] bg-white/20 px-1.5 py-0.5 rounded-full">{notifications.length}</span>
           </button>
 
           <button
             onClick={() => setActiveTab('reports')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition cursor-pointer whitespace-nowrap ${
+            aria-current={activeTab === 'reports' ? 'page' : undefined}
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 min-h-[40px] py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'reports'
                 ? 'bg-brand-purple text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100'
+                : 'text-slate-600 hover:bg-slate-100 bg-white border border-slate-200/70 sm:border-transparent sm:bg-transparent'
             }`}
           >
-            <Flag className="w-4 h-4" />
-            <span>{uiLang === 'en' ? 'Reported Issues' : 'بلاغات الأخطاء'}</span>
+            <Flag className="w-4 h-4 shrink-0" />
+            <span>{uiLang === 'en' ? 'Reports' : 'البلاغات'}</span>
             <span
-              className={`text-xs px-1.5 py-0.5 rounded-full ${
+              className={`text-[11px] px-1.5 py-0.5 rounded-full ${
                 reports.filter((r) => r.status === 'pending').length > 0
                   ? 'bg-amber-400 text-slate-900'
                   : 'bg-white/20'
@@ -409,7 +418,22 @@ export const App: React.FC = () => {
               {reports.filter((r) => r.status === 'pending').length}
             </span>
           </button>
-        </div>
+        </nav>
+
+        {/* Mobile / Tablet Preview Trigger */}
+        {!initialLoading &&
+          (activeTab === 'directory' || activeTab === 'events' || activeTab === 'importantDates') && (
+            <div className="lg:hidden mb-3 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setMobilePreviewOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold shadow-xs cursor-pointer"
+              >
+                <Smartphone className="w-3.5 h-3.5 text-emerald-400" />
+                <span>{uiLang === 'en' ? 'Mobile App Preview' : 'معاينة التطبيق'}</span>
+              </button>
+            </div>
+          )}
 
         {/* Tab Content */}
         {initialLoading ? (
@@ -417,9 +441,9 @@ export const App: React.FC = () => {
             Loading directory & events data...
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
             {/* Left Main Content Pane: Table or Grid */}
-            <div className="lg:col-span-8">
+            <div className="lg:col-span-8 min-w-0">
               {activeTab === 'directory' && (
                 <DirectoryManager
                   contacts={contacts}
@@ -572,10 +596,45 @@ export const App: React.FC = () => {
         users={users}
       />
 
+      {/* Mobile Live Preview Modal */}
+      {mobilePreviewOpen && (
+        <div
+          className="fixed inset-0 z-50 lg:hidden bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto overscroll-contain"
+          onClick={() => setMobilePreviewOpen(false)}
+        >
+          <div
+            className="relative w-full max-w-[380px] max-h-[92dvh] overflow-y-auto rounded-3xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setMobilePreviewOpen(false)}
+              aria-label="Close preview"
+              className="absolute top-2 right-2 z-40 p-2 rounded-full bg-slate-800/90 text-white hover:bg-slate-700 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <LivePreview
+              contactPreview={previewContact}
+              eventPreview={previewEvent}
+              activeTab={
+                activeTab === 'events'
+                  ? 'events'
+                  : activeTab === 'importantDates'
+                  ? 'importantDates'
+                  : 'directory'
+              }
+              allContacts={contacts}
+              importantDates={importantDates}
+            />
+          </div>
+        </div>
+      )}
+
       {/* Footer Links for Privacy Policy & Support */}
-      <footer className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 border-t border-slate-200 mt-8 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+      <footer className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] border-t border-slate-200 mt-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
         <span>Bline KSA Admin Portal</span>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center justify-center flex-wrap gap-x-4 gap-y-2">
           <button
             onClick={() => navigatePublicPage('privacy')}
             className="hover:text-[#4F008C] font-medium underline cursor-pointer"

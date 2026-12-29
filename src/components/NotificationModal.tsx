@@ -102,12 +102,12 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-200">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overscroll-contain">
+      <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl max-w-2xl w-full max-h-[94dvh] sm:max-h-[90dvh] flex flex-col overflow-hidden border border-slate-200">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50">
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 border-b border-slate-200 bg-slate-50 shrink-0">
+          <div className="min-w-0">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900">
               {initialData ? 'Edit Notification' : 'Send New Notification'}
             </h2>
             <p className="text-xs text-slate-500">
@@ -115,15 +115,18 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-600 rounded-lg transition cursor-pointer"
+            aria-label="Close modal"
+            className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-200 rounded-lg transition shrink-0 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
+        <form onSubmit={handleSubmit} className="flex-1 min-h-0 flex flex-col overflow-hidden">
+          <div className="flex-1 p-4 sm:p-6 space-y-4 overflow-y-auto overscroll-contain">
           {error && (
             <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
               {error}
@@ -191,7 +194,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
             <label className="block text-xs font-bold text-slate-700 mb-1.5">
               Notification Type
             </label>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {(['info', 'update', 'alert', 'event'] as NotificationType[]).map((t) => (
                 <button
                   key={t}
@@ -214,7 +217,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
             <label className="block text-xs font-bold text-slate-700 mb-1.5">
               Target Audience
             </label>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setTargetType('all')}
@@ -291,18 +294,20 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
             </div>
           )}
 
-          {/* Footer */}
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          </div>
+
+          {/* Sticky Footer */}
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-6 sm:py-4 border-t border-slate-200 bg-slate-50 shrink-0">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition cursor-pointer"
+              className="w-full sm:w-auto px-4 py-2.5 sm:py-2 text-sm sm:text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg transition cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-xs font-bold text-white bg-[#00C48C] hover:bg-[#00b07d] rounded-lg shadow-xs transition cursor-pointer"
+              className="w-full sm:w-auto px-5 py-2.5 sm:py-2 text-sm sm:text-xs font-bold text-white bg-[#00C48C] hover:bg-[#00b07d] rounded-lg shadow-xs transition cursor-pointer"
             >
               {initialData ? 'Save Changes' : 'Send Notification'}
             </button>

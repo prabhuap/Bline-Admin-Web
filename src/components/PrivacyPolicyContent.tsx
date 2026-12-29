@@ -31,15 +31,15 @@ export const PrivacyPolicyContent: React.FC = () => {
   return (
     <article
       dir={isAr ? 'rtl' : 'ltr'}
-      className={`bg-white rounded-2xl border border-slate-200 shadow-xs p-6 sm:p-10 space-y-6 ${
+      className={`bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-10 space-y-5 sm:space-y-6 ${
         isAr ? 'font-cairo text-right' : 'text-left'
       }`}
     >
       {/* Header & Language Switcher */}
-      <div className="flex items-start justify-between gap-4 flex-wrap border-b border-slate-100 pb-6">
-        <div className="space-y-1.5">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2.5">
-            <ShieldCheck className="w-7 h-7 text-[#00C48C] flex-shrink-0" />
+      <div className="flex items-start justify-between gap-3 sm:gap-4 flex-wrap border-b border-slate-100 pb-5 sm:pb-6">
+        <div className="space-y-1.5 min-w-0">
+          <h1 className="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2.5">
+            <ShieldCheck className="w-6 h-6 sm:w-7 sm:h-7 text-[#00C48C] flex-shrink-0" />
             <span>{isAr ? 'سياسة الخصوصية — منصة Bline' : 'Bline — Privacy Policy'}</span>
           </h1>
           <p className="text-sm text-slate-500">
